@@ -58,7 +58,8 @@ var BLOCK_TYPES = [
     { type: 'table',    label: 'Table' },
     { type: 'bits',     label: 'Bit Row' },
     { type: 'tablePair', label: 'Two Side-by-Side Tables' },
-    { type: 'code',     label: 'Code Block' }
+    { type: 'code',     label: 'Code Block' },
+    { type: 'link',     label: 'External Link' }
 ];
 
 function defaultBlock(type) {
@@ -67,6 +68,7 @@ function defaultBlock(type) {
         case 'h3': return { type: 'h3', text: '' };
         case 'note': return { type: 'note', text: '' };
         case 'code': return { type: 'code', text: '' };
+        case 'link': return { type: 'link', text: '', url: 'https://' };
         case 'list': return { type: 'list', style: 'ul', items: [''] };
         case 'card': return { type: 'card', title: '', blocks: [] };
         case 'details': return { type: 'details', summary: 'Details', blocks: [] };
@@ -89,6 +91,8 @@ function preview(b) {
             return (b.text || '').replace(/<[^>]*>/g, '');
         case 'code':
             return 'code · ' + (b.text || '').length + ' chars';
+        case 'link':
+            return 'link · ' + (b.text || b.url || '');
         case 'list':
             return (b.style || 'ul') + ' · ' + (b.items || []).length + ' items';
         case 'card':
@@ -450,6 +454,27 @@ function blockForm(b) {
             bindInput(f.ta, function () { b.text = f.ta.value; });
             form.appendChild(f.wrap);
             break;
+
+        case 'link': {
+            var linkTextWrap = el('div');
+            linkTextWrap.appendChild(el('label', '', 'Link text'));
+            var linkText = el('input', '');
+            linkText.type = 'text';
+            linkText.value = b.text || '';
+            bindInput(linkText, function () { b.text = linkText.value; });
+            linkTextWrap.appendChild(linkText);
+            form.appendChild(linkTextWrap);
+
+            var linkUrlWrap = el('div');
+            linkUrlWrap.appendChild(el('label', '', 'URL (HTTP or HTTPS)'));
+            var linkUrl = el('input', '');
+            linkUrl.type = 'url';
+            linkUrl.value = b.url || '';
+            bindInput(linkUrl, function () { b.url = linkUrl.value; });
+            linkUrlWrap.appendChild(linkUrl);
+            form.appendChild(linkUrlWrap);
+            break;
+        }
 
         case 'list': {
             var styleWrap = el('div');
