@@ -948,6 +948,127 @@
           ]
         }
       ]
+    },
+    {
+      "id": "searching-algorithms",
+      "title": "Searching Algorithms",
+      "subtitle": "Find a target value in a collection using binary search or linear search.",
+      "blocks": [
+        {
+          "type": "h2",
+          "text": "Types of Searching Algorithms"
+        },
+        {
+          "type": "list",
+          "style": "ol",
+          "items": [
+            "Binary Search",
+            "Linear Search"
+          ]
+        },
+        {
+          "type": "card",
+          "title": "1. Binary Search",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "<strong>Definition:</strong> Search an ordered list by checking the middle item and discarding the half that cannot contain the target."
+            },
+            {
+              "type": "list",
+              "style": "ul",
+              "items": [
+                "<strong>Requirement:</strong> The array or list must already be sorted.",
+                "<strong>How it works:</strong> Compare the target with the middle item; keep searching only the left or right half.",
+                "Memory aid: halve the search range until you find the target.",
+                "<strong>Important variables:</strong> Lower bound, upper bound, middle, target and array.",
+                "<strong>Time complexity:</strong> O(log n), because the remaining search area is halved on each iteration.",
+                "<strong>Return value:</strong> The index/position when found, otherwise -1."
+              ]
+            },
+            {
+              "type": "h3",
+              "text": "Python"
+            },
+            {
+              "type": "code",
+              "text": "def binary_search(arr, num_to_find):\n    Lower_Bound = 0\n    Upper_Bound = len(arr) - 1\n    while Lower_Bound <= Upper_Bound:\n        Middle = (Lower_Bound + Upper_Bound) // 2\n        if arr[Middle] == num_to_find:\n            return Middle\n        elif arr[Middle] < num_to_find:\n            Lower_Bound = Middle + 1\n        elif arr[Middle] > num_to_find:\n            Upper_Bound = Middle - 1\n    return -1"
+            },
+            {
+              "type": "h3",
+              "text": "Pseudocode"
+            },
+            {
+              "type": "code",
+              "text": "FUNCTION BinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER\n   DECLARE Low, High, Mid : INTEGER\n   Low ← 1\n   High ← 10\n   WHILE Low <= High\n      Mid ← (Low + High) DIV 2\n      IF List[Mid] = Target THEN\n         RETURN Mid\n      ELSE\n         IF List[Mid] < Target THEN\n            Low ← Mid + 1\n         ELSE\n            High ← Mid - 1\n         ENDIF\n      ENDIF\n   ENDWHILE\n   RETURN -1\nENDFUNCTION"
+            },
+            {
+              "type": "note",
+              "text": "After checking the middle item, move past it: set the lower bound to Middle + 1 or the upper bound to Middle - 1. Leaving the upper bound at Middle can repeat the same check forever. The list must be sorted before this algorithm runs."
+            }
+          ]
+        },
+        {
+          "type": "card",
+          "title": "2. Linear Search",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "<strong>Definition:</strong> Check each element in order from the start until the target is found or the collection ends."
+            },
+            {
+              "type": "list",
+              "style": "ul",
+              "items": [
+                "<strong>Requirement:</strong> The array or list does not need to be sorted.",
+                "<strong>How it works:</strong> Compare the target with each element, one at a time.",
+                "<strong>Time complexity:</strong> O(n), because in the worst case every element is checked.",
+                "<strong>Return value:</strong> The index/position when found, otherwise -1."
+              ]
+            },
+            {
+              "type": "h3",
+              "text": "Python"
+            },
+            {
+              "type": "code",
+              "text": "def linear_search(arr, target):\n    for index in range(len(arr)):\n        if arr[index] == target:\n            return index\n    return -1"
+            },
+            {
+              "type": "h3",
+              "text": "Pseudocode"
+            },
+            {
+              "type": "code",
+              "text": "FUNCTION LinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER\n   DECLARE Index : INTEGER\n   FOR Index ← 1 TO 10\n      IF List[Index] = Target THEN\n         RETURN Index\n      ENDIF\n   ENDFOR\n   RETURN -1\nENDFUNCTION"
+            },
+            {
+              "type": "note",
+              "text": "The Python function returns the index, matching the pseudocode. A zero-based Python index differs by one from the 1-based positions in the pseudocode arrays."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Algorithm",
+            "Needs sorted data?",
+            "Worst-case time"
+          ],
+          "rows": [
+            [
+              "Binary Search",
+              "Yes",
+              "O(log n)"
+            ],
+            [
+              "Linear Search",
+              "No",
+              "O(n)"
+            ]
+          ]
+        }
+      ]
     }
   ],
   "flashcards": [
@@ -2260,6 +2381,372 @@
             0,
             9
           ]
+        }
+      ]
+    },
+    {
+      "id": "ps-binary-search",
+      "title": "Binary Search",
+      "intro": "Binary search halves the remaining range each time. The list must be sorted; these pseudocode arrays use positions 1 through 10.",
+      "chapter": "searching-algorithms",
+      "task": "Write a function BinSearch for a sorted integer array with 10 items. Search for Target and return its position, or -1 if it is not present.",
+      "distractors": [
+        "VAR",
+        "END",
+        "WHILE",
+        "IF",
+        "THEN",
+        "ELSE",
+        "FOR",
+        "STEP",
+        "=",
+        ":=",
+        "<-",
+        ">",
+        "<",
+        "DIV",
+        "MOD",
+        "RETURN",
+        "DECLARE",
+        "FUNCTION",
+        "ARRAY",
+        "INTEGER",
+        "ENDFUNCTION"
+      ],
+      "lines": [
+        {
+          "code": "FUNCTION BinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER",
+          "q": "Declare BinSearch for a 10-item integer array and an integer Target; return an integer.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   DECLARE Low, High, Mid : INTEGER",
+          "q": "Declare the lower bound, upper bound and middle position as integers.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   Low ← 1",
+          "q": "Set the first valid position to 1.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "   High ← 10",
+          "q": "Set the last valid position to 10.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "   WHILE Low <= High",
+          "q": "Continue while the lower bound has not passed the upper bound.",
+          "drill": [
+            0,
+            2
+          ]
+        },
+        {
+          "code": "      Mid ← (Low + High) DIV 2",
+          "q": "Calculate the middle position using integer division.",
+          "drill": [
+            1,
+            7
+          ]
+        },
+        {
+          "code": "      IF List[Mid] = Target THEN",
+          "q": "If the middle item is the target, enter the matching branch.",
+          "drill": [
+            0,
+            7
+          ]
+        },
+        {
+          "code": "         RETURN Mid",
+          "q": "Return the middle position when the target is found.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "      ELSE",
+          "q": "Otherwise, choose between the left and right halves.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "         IF List[Mid] < Target THEN",
+          "q": "If the middle item is smaller than the target, enter this branch.",
+          "drill": [
+            0,
+            5,
+            7
+          ]
+        },
+        {
+          "code": "            Low ← Mid + 1",
+          "q": "Move the lower bound to the position after the middle.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "         ELSE",
+          "q": "Otherwise, enter the branch for the left half.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "            High ← Mid - 1",
+          "q": "Move the upper bound to the position before the middle.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "         ENDIF",
+          "q": "Close the inner IF statement.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "      ENDIF",
+          "q": "Close the outer IF statement.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   ENDWHILE",
+          "q": "Close the WHILE loop.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   RETURN -1",
+          "q": "Return -1 when the target is not present.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "ENDFUNCTION",
+          "q": "Close the function.",
+          "drill": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-linear-search",
+      "title": "Linear Search",
+      "intro": "Linear search checks each position in order and works whether or not the array is sorted. These pseudocode arrays use positions 1 through 10.",
+      "chapter": "searching-algorithms",
+      "task": "Write a function LinSearch for an integer array with 10 items. Check each position for Target and return its position, or -1 if it is not present.",
+      "distractors": [
+        "VAR",
+        "END",
+        "WHILE",
+        "IF",
+        "THEN",
+        "ELSE",
+        "FOR",
+        "TO",
+        "STEP",
+        "=",
+        ":=",
+        "<-",
+        "RETURN",
+        "DECLARE",
+        "FUNCTION",
+        "ARRAY",
+        "INTEGER",
+        "ENDFUNCTION"
+      ],
+      "lines": [
+        {
+          "code": "FUNCTION LinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER",
+          "q": "Declare LinSearch for a 10-item integer array and an integer Target; return an integer.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   DECLARE Index : INTEGER",
+          "q": "Declare the current position Index as an integer.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   FOR Index ← 1 TO 10",
+          "q": "Loop through positions 1 to 10 using Index.",
+          "drill": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "code": "      IF List[Index] = Target THEN",
+          "q": "If the item at Index equals Target, enter the matching branch.",
+          "drill": [
+            0,
+            5,
+            7
+          ]
+        },
+        {
+          "code": "         RETURN Index",
+          "q": "Return Index when the target is found.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "      ENDIF",
+          "q": "Close the IF statement.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   ENDFOR",
+          "q": "Close the FOR loop.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "   RETURN -1",
+          "q": "Return -1 after every position has been checked.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "ENDFUNCTION",
+          "q": "Close the function.",
+          "drill": [
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "python": [
+    {
+      "id": "py-binary-search",
+      "title": "Binary Search",
+      "chapter": "searching-algorithms",
+      "intro": "Practise a zero-based Python implementation. Keep the sorted-list requirement and indentation in mind.",
+      "task": "Write binary_search(arr, num_to_find) for an ascending, sorted list. Return the zero-based index when found, or -1 if the target is missing.",
+      "hint": "Binary search halves an inclusive range. After checking Middle, move one past it: Lower_Bound = Middle + 1 or Upper_Bound = Middle - 1.",
+      "lines": [
+        {
+          "code": "def binary_search(arr, num_to_find):",
+          "q": "Define a function that receives a list and the target value.",
+          "hint": "Use the given function name and two parameters."
+        },
+        {
+          "code": "    Lower_Bound = 0",
+          "q": "Set the lower bound to the first valid Python index.",
+          "hint": "Python list indexes start at 0."
+        },
+        {
+          "code": "    Upper_Bound = len(arr) - 1",
+          "q": "Set the upper bound to the last valid Python index.",
+          "hint": "The last index is one less than the list length."
+        },
+        {
+          "code": "    while Lower_Bound <= Upper_Bound:",
+          "q": "Repeat while the search range still contains an item.",
+          "hint": "The bounds are inclusive."
+        },
+        {
+          "code": "        Middle = (Lower_Bound + Upper_Bound) // 2",
+          "q": "Calculate the middle index using integer division.",
+          "hint": "Use // so the result is an integer index."
+        },
+        {
+          "code": "        if arr[Middle] == num_to_find:",
+          "q": "Check whether the middle item is the target.",
+          "hint": "Compare the item at Middle with num_to_find."
+        },
+        {
+          "code": "            return Middle",
+          "q": "Return the index when the middle item matches.",
+          "hint": "Return the index, not the value stored there."
+        },
+        {
+          "code": "        elif arr[Middle] < num_to_find:",
+          "q": "Decide whether the target must be in the right half.",
+          "hint": "The input list is sorted in ascending order."
+        },
+        {
+          "code": "            Lower_Bound = Middle + 1",
+          "q": "Discard the checked middle item and everything to its left.",
+          "hint": "Move one past Middle."
+        },
+        {
+          "code": "        elif arr[Middle] > num_to_find:",
+          "q": "Otherwise, check whether the target is in the left half.",
+          "hint": "This is the remaining comparison after equality and less-than."
+        },
+        {
+          "code": "            Upper_Bound = Middle - 1",
+          "q": "Discard the checked middle item and everything to its right.",
+          "hint": "Move one before Middle; do not set the bound to Middle."
+        },
+        {
+          "code": "    return -1",
+          "q": "Return the not-found result after the loop ends.",
+          "hint": "No candidates remain, so the target is not in the list."
+        }
+      ]
+    },
+    {
+      "id": "py-linear-search",
+      "title": "Linear Search",
+      "chapter": "searching-algorithms",
+      "intro": "Linear search checks items from left to right and does not require sorted input.",
+      "task": "Write linear_search(arr, target). Return the zero-based index of the first match, or -1 if the target is missing.",
+      "hint": "Loop through range(len(arr)), compare arr[index] with target, and return index when they match.",
+      "lines": [
+        {
+          "code": "def linear_search(arr, target):",
+          "q": "Define a function that receives a list and the target value.",
+          "hint": "Use the given function name and two parameters."
+        },
+        {
+          "code": "    for index in range(len(arr)):",
+          "q": "Loop through every valid index from the start of the list.",
+          "hint": "range(len(arr)) produces indexes from 0 to len(arr) - 1."
+        },
+        {
+          "code": "        if arr[index] == target:",
+          "q": "Check the item at the current index.",
+          "hint": "Compare the list item with target."
+        },
+        {
+          "code": "            return index",
+          "q": "Return the index when the target is found.",
+          "hint": "Return the position, not the target value."
+        },
+        {
+          "code": "    return -1",
+          "q": "Return the not-found result once every item has been checked.",
+          "hint": "This line runs only if the loop did not return."
         }
       ]
     }
