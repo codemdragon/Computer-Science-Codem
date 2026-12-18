@@ -952,7 +952,6 @@
     {
       "id": "searching-algorithms",
       "title": "Searching Algorithms",
-      "subtitle": "Find a target value in a collection using binary search or linear search.",
       "blocks": [
         {
           "type": "h2",
@@ -968,23 +967,24 @@
         },
         {
           "type": "card",
-          "title": "1. Binary Search",
+          "title": "Binary Search",
           "blocks": [
             {
               "type": "p",
-              "text": "<strong>Definition:</strong> Search an ordered list by checking the middle item and discarding the half that cannot contain the target."
+              "text": "<strong>Definition:</strong> A method of searching an ordered list by testing the value of the middle item in the list and rejecting half of the list that does not contain the required value. <em>(Offical definiton in sir maks notes)</em>"
             },
             {
               "type": "list",
               "style": "ul",
               "items": [
-                "<strong>Requirement:</strong> The array or list must already be sorted.",
-                "<strong>How it works:</strong> Compare the target with the middle item; keep searching only the left or right half.",
-                "Memory aid: halve the search range until you find the target.",
-                "<strong>Important variables:</strong> Lower bound, upper bound, middle, target and array.",
-                "<strong>Time complexity:</strong> O(log n), because the remaining search area is halved on each iteration.",
-                "<strong>Return value:</strong> The index/position when found, otherwise -1."
+                "<strong>Requirements:</strong> Array/List in order",
+                "<strong>AKA:</strong> The half till u get it method",
+                "<strong>Important Vars:</strong> <code>Upper_Bound</code>, <code>Lower_Bound</code>, <code>Middle</code>, <code>num_to_find</code>, <code>arr</code>"
               ]
+            },
+            {
+              "type": "p",
+              "text": "<strong>How it works:</strong> Basically, You search for a number in a sorted array. If the number is less than the middle number, its obvoisly on the left side, and if its bigger its on the right. So we take out the irrelevant portion from the search (Moving uppper and lower bound). And we just keep doin this till we find it."
             },
             {
               "type": "h3",
@@ -992,7 +992,7 @@
             },
             {
               "type": "code",
-              "text": "def binary_search(arr, num_to_find):\n    Lower_Bound = 0\n    Upper_Bound = len(arr) - 1\n    while Lower_Bound <= Upper_Bound:\n        Middle = (Lower_Bound + Upper_Bound) // 2\n        if arr[Middle] == num_to_find:\n            return Middle\n        elif arr[Middle] < num_to_find:\n            Lower_Bound = Middle + 1\n        elif arr[Middle] > num_to_find:\n            Upper_Bound = Middle - 1\n    return -1"
+              "text": "def binary_search(arr, num_to_find):\n    Lower_Bound = 0\n    Upper_Bound = len(arr) - 1  # (for zero indexing)\n    while Lower_Bound <= Upper_Bound:\n        Middle = (Lower_Bound + Upper_Bound) // 2  # Find the middle, we use // so its not a fraction\n        if arr[Middle] == num_to_find:  # if the number is the middle itself\n            return Middle\n        elif arr[Middle] < num_to_find:  # If the number is greater than the middle so on the right, so we move the lower bound to one up from the middle (we already checked the middle)\n            Lower_Bound = Middle + 1\n        elif arr[Middle] > num_to_find:  # If the number is less than the middle so on the left, so we move the upper bound to one less from the middle (we already checked the middle)\n            Upper_Bound = Middle - 1\n    return -1  # If the while loop ends, it means the number was not found"
             },
             {
               "type": "h3",
@@ -1001,30 +1001,20 @@
             {
               "type": "code",
               "text": "FUNCTION BinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER\n   DECLARE Low, High, Mid : INTEGER\n   Low ← 1\n   High ← 10\n   WHILE Low <= High\n      Mid ← (Low + High) DIV 2\n      IF List[Mid] = Target THEN\n         RETURN Mid\n      ELSE\n         IF List[Mid] < Target THEN\n            Low ← Mid + 1\n         ELSE\n            High ← Mid - 1\n         ENDIF\n      ENDIF\n   ENDWHILE\n   RETURN -1\nENDFUNCTION"
-            },
-            {
-              "type": "note",
-              "text": "After checking the middle item, move past it: set the lower bound to Middle + 1 or the upper bound to Middle - 1. Leaving the upper bound at Middle can repeat the same check forever. The list must be sorted before this algorithm runs."
             }
           ]
         },
         {
           "type": "card",
-          "title": "2. Linear Search",
+          "title": "Linear Search",
           "blocks": [
             {
               "type": "p",
-              "text": "<strong>Definition:</strong> Check each element in order from the start until the target is found or the collection ends."
+              "text": "<strong>Definition:</strong> Search element by element (linearly) by checking each element from start to finish."
             },
             {
-              "type": "list",
-              "style": "ul",
-              "items": [
-                "<strong>Requirement:</strong> The array or list does not need to be sorted.",
-                "<strong>How it works:</strong> Compare the target with each element, one at a time.",
-                "<strong>Time complexity:</strong> O(n), because in the worst case every element is checked.",
-                "<strong>Return value:</strong> The index/position when found, otherwise -1."
-              ]
+              "type": "p",
+              "text": "In python this is very straight forward, just iterating and checking each item."
             },
             {
               "type": "h3",
@@ -1032,7 +1022,7 @@
             },
             {
               "type": "code",
-              "text": "def linear_search(arr, target):\n    for index in range(len(arr)):\n        if arr[index] == target:\n            return index\n    return -1"
+              "text": "def linear_search(arr, target):\n    for item in arr:\n        if item == target:\n            return target\n    return -1"
             },
             {
               "type": "h3",
@@ -1041,31 +1031,7 @@
             {
               "type": "code",
               "text": "FUNCTION LinSearch(List : ARRAY[1:10] OF INTEGER, Target : INTEGER) RETURNS INTEGER\n   DECLARE Index : INTEGER\n   FOR Index ← 1 TO 10\n      IF List[Index] = Target THEN\n         RETURN Index\n      ENDIF\n   ENDFOR\n   RETURN -1\nENDFUNCTION"
-            },
-            {
-              "type": "note",
-              "text": "The Python function returns the index, matching the pseudocode. A zero-based Python index differs by one from the 1-based positions in the pseudocode arrays."
             }
-          ]
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Algorithm",
-            "Needs sorted data?",
-            "Worst-case time"
-          ],
-          "rows": [
-            [
-              "Binary Search",
-              "Yes",
-              "O(log n)"
-            ],
-            [
-              "Linear Search",
-              "No",
-              "O(n)"
-            ]
           ]
         }
       ]
