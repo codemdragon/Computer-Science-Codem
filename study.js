@@ -405,10 +405,10 @@ window.Study = (function () {
     }
 
     // =================================================================
-    // PSEUDOCODE BUILDER (UDD) — the point is to WRITE the syntax.
+    // PSEUDOCODE BUILDER — the point is to WRITE the syntax.
     //
-    // Identifiers (MyDay, MyPtr, Student…) are always supplied in the English
-    // prompt; the syntax is never given away. Scaffolding fades stage by stage
+    // The task describes what to construct without giving away the syntax.
+    // Scaffolding fades stage by stage
     // (faded Parsons problems + faded worked examples):
     //   1. Keywords      one line at a time, its keyword missing (multiple choice)
     //   2. Whole snippet every keyword missing at once (multiple choice)
@@ -1156,8 +1156,8 @@ window.Study = (function () {
         meta.className = 'chapter-meta';
         var sub = document.createElement('p');
         sub.className = 'chapter-subtitle';
-        sub.textContent = 'User defined data types. The task always tells you the names — you write the syntax. ' +
-            'Pick the keywords, rebuild each line from tokens, then type it, and finally write the whole snippet from memory.';
+        sub.textContent = 'Practise Cambridge-style pseudocode: follow the task, rebuild each line, then write the whole snippet from memory. ' +
+            'Search algorithms and user defined data types are included.';
         meta.appendChild(sub);
         sec.appendChild(meta);
 
@@ -1203,6 +1203,383 @@ window.Study = (function () {
 
         if (!ps.run || ps.run.snippetId !== s.id) psStartSnippet();
         psRenderStage();
+    }
+
+    // =================================================================
+    // PYTHON BUILDER — guided line construction followed by a full
+    // from-memory attempt. Python indentation is intentionally compared
+    // exactly (trailing spaces and CRLF line endings are ignored).
+    // Content lives in db.json -> `python`.
+    // =================================================================
+    var py = { idx: 0, run: null };
+
+    function allPython() { return Array.isArray(db.python) ? db.python : []; }
+    function pyLines(snippet) { return Array.isArray(snippet.lines) ? snippet.lines : []; }
+    function pySolution(snippet) {
+        return pyLines(snippet).map(function (line) { return String(line.code || ''); }).join('\n');
+    }
+
+    function pyNormalizeLine(value) {
+        return String(value == null ? '' : value).replace(/\r\n?/g, '\n').replace(/[ \t]+$/g, '');
+    }
+
+    function pyNormalizeCode(value) {
+        var text = String(value == null ? '' : value).replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '');
+        var lines = text.split('\n');
+        while (lines.length && /^\s*$/.test(lines[0])) lines.shift();
+        while (lines.length && /^\s*$/.test(lines[lines.length - 1])) lines.pop();
+        return lines.join('\n');
+    }
+
+    function pyStartSnippet() {
+        var s = allPython()[py.idx];
+        if (!s) { py.run = null; return; }
+        py.run = {
+            snippetId: s.id,
+            stage: 0,
+            lineIdx: 0,
+            completed: [],
+            lineInput: '',
+            lineChecked: null,
+            lineRevealed: false,
+            lineHint: false,
+            fullInput: '',
+            fullChecked: null,
+            fullOk: false,
+            fullRevealed: false,
+            fullHint: false,
+            attempts: 0
+        };
+    }
+
+    function pyStageBar(s, r) {
+        var labels = ['Guided lines', 'Write from memory'];
+        var dots = '';
+        for (var i = 0; i < labels.length; i++) {
+            dots += '<span class="ps-dot' + (i < r.stage ? ' done' : (i === r.stage ? ' on' : '')) + '"></span>';
+        }
+        var extra = r.stage === 0
+            ? 'Line ' + Math.min(r.lineIdx + 1, pyLines(s).length) + ' of ' + pyLines(s).length
+            : (r.stage === 1 ? pyLines(s).length + ' lines' : 'Complete');
+        return '<div class="ps-stagebar"><span class="ps-phase">' +
+            esc(r.stage === 2 ? 'Complete' : labels[r.stage]) + '</span>' +
+            '<span class="ps-dots">' + dots + '</span><span class="ps-count">' + esc(extra) + '</span></div>';
+    }
+
+    function pyTaskHtml(s) {
+        return '<div class="ps-task"><strong>Task:</strong> ' + safeHtml(s.task || '') + '</div>';
+    }
+
+    function pyCodeHtml(lines) {
+        if (!lines.length) {
+            return '<div class="py-code-empty">Your correctly built lines will appear here as you go.</div>';
+        }
+        return '<pre class="ps-code"><code>' + esc(lines.join('\n')) + '</code></pre>';
+    }
+
+    function pyDiffHtml(expected, actual) {
+        var exp = pyNormalizeCode(expected).split('\n');
+        var got = pyNormalizeCode(actual).split('\n');
+        if (exp.length === 1 && exp[0] === '' && got.length === 1 && got[0] === '') return '';
+        var rows = [];
+        var count = Math.max(exp.length, got.length);
+        for (var i = 0; i < count; i++) {
+            if (exp[i] === got[i]) {
+                rows.push('<div class="ps-feedback-line ok">' + ICONS.check + ' Line ' + (i + 1) + ' matches.</div>');
+            } else {
+                rows.push('<div class="ps-diff-row"><span class="ps-diff-label">Line ' + (i + 1) + '</span></div>' +
+                    '<div class="ps-diff-row"><span class="ps-diff-label">You wrote</span><code class="ps-diff-you">' +
+                        (got[i] === undefined ? '<em>missing</em>' : esc(got[i] === '' ? '(blank line)' : got[i])) + '</code></div>' +
+                    '<div class="ps-diff-row"><span class="ps-diff-label">Expected</span><code>' +
+                        (exp[i] === undefined ? '<em>no line</em>' : esc(exp[i] === '' ? '(blank line)' : exp[i])) + '</code></div>');
+            }
+        }
+        return '<div class="ps-diff">' + rows.join('') + '</div>';
+    }
+
+    function pyRenderGuided(s, r) {
+        var lines = pyLines(s);
+        var line = lines[r.lineIdx];
+        if (!line) {
+            r.stage = 1;
+            r.fullInput = '';
+            r.fullChecked = null;
+            return pyRenderFull(s, r);
+        }
+
+        var feedback = '';
+        if (r.lineChecked === true) {
+            feedback = '<div class="ps-feedback ok">' + ICONS.check +
+                (r.lineRevealed ? ' Answer shown. Try to write it from memory in the next stage.' : ' Correct line.') + '</div>';
+        } else if (r.lineChecked === false) {
+            feedback = '<div class="ps-feedback bad">' + ICONS.cross +
+                ' Not quite. Check the spelling, punctuation and leading indentation.</div>';
+        }
+        if (r.lineHint) {
+            feedback += '<div class="ps-hint">' + safeHtml(line.hint || s.hint ||
+                'Keep Python indentation exactly as shown in the surrounding code.') + '</div>';
+        }
+
+        var controls = '';
+        if (r.lineChecked === true) {
+            controls += '<button type="button" class="study-btn primary" id="py-next-line">' +
+                (r.lineIdx + 1 >= lines.length ? 'Write full program ' : 'Next line ') + ICONS.arrowRight + '</button>';
+        } else {
+            controls += '<button type="button" class="study-btn primary" id="py-check-line">' + ICONS.check + ' Check line</button>';
+            controls += '<button type="button" class="study-btn" id="py-clear-line">Clear</button>';
+            controls += '<button type="button" class="study-btn" id="py-show-line">' + ICONS.bulb + ' Show line</button>';
+            controls += '<button type="button" class="study-btn" id="py-line-hint">' + ICONS.bulb + ' Hint</button>';
+        }
+        controls += '<button type="button" class="study-btn" id="py-to-full">Skip to full program ' + ICONS.arrowRight + '</button>';
+        controls += '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>';
+        controls += '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
+
+        return pyStageBar(s, r) + pyTaskHtml(s) + pyCodeHtml(r.completed) +
+            '<div class="ps-qline"><strong>Line ' + (r.lineIdx + 1) + ' of ' + lines.length + ': </strong>' +
+                safeHtml(line.q || 'Write the next line of the Python solution.') + '</div>' +
+            '<label class="py-prompt-label" for="py-line-input">Enter the code line, including its leading spaces:</label>' +
+            '<textarea id="py-line-input" class="ps-input py-input' + (r.lineChecked === false ? ' ps-bad' : '') +
+                (r.lineChecked === true ? ' ps-good' : '') + '" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" ' +
+                'aria-label="' + esc(line.q || 'Python code line') + '">' + esc(r.lineInput) + '</textarea>' +
+            feedback + '<div class="quiz-actions">' + controls + '</div>';
+    }
+
+    function pyRenderFull(s, r) {
+        var feedback = '';
+        if (r.fullChecked === true) {
+            feedback = '<div class="ps-feedback bad">' + ICONS.cross +
+                ' The program is not quite right yet. Compare the lines below and keep indentation intact.</div>' +
+                pyDiffHtml(pySolution(s), r.fullInput);
+        }
+        if (r.fullHint) {
+            feedback += '<div class="ps-hint">' + safeHtml(s.hint ||
+                'Work through the task in order and remember that Python indentation defines code blocks.') + '</div>';
+        }
+
+        var controls = '<button type="button" class="study-btn primary" id="py-check-full">' + ICONS.check + ' Check program</button>' +
+            '<button type="button" class="study-btn" id="py-clear-full">Clear</button>' +
+            '<button type="button" class="study-btn" id="py-show-full">' + ICONS.bulb + ' Show solution</button>' +
+            '<button type="button" class="study-btn" id="py-full-hint">' + ICONS.bulb + ' Hint</button>' +
+            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Guided lines</button>' +
+            '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>' +
+            '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
+
+        return pyStageBar(s, r) + pyTaskHtml(s) +
+            '<label class="py-prompt-label" for="py-full-input">Write the complete Python solution. Use four spaces for each indentation level:</label>' +
+            '<textarea id="py-full-input" class="ps-input py-input py-full-input' +
+                (r.fullChecked === true ? ' ps-bad' : '') + '" rows="15" spellcheck="false" autocomplete="off" autocapitalize="off" ' +
+                'aria-label="Write the complete Python solution" placeholder="Type the full program here...">' +
+                esc(r.fullInput) + '</textarea>' +
+            '<div class="ps-bank-note">Indentation is checked because whitespace is part of Python syntax. Trailing spaces and a final newline are ignored.</div>' +
+            feedback + '<div class="quiz-actions">' + controls + '</div>';
+    }
+
+    function pyRenderComplete(s, r) {
+        var heading = r.fullOk ? 'Program written correctly!' : 'Solution revealed';
+        var message = r.fullOk
+            ? 'Great work — your answer matches the complete Python implementation.'
+            : 'Review the solution, then try writing it from memory.';
+        var buttons = '<button type="button" class="study-btn primary" id="py-try-full">' + ICONS.pencil + ' Write from memory</button>' +
+            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Guided lines</button>' +
+            '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>' +
+            '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
+        return pyStageBar(s, r) + pyTaskHtml(s) +
+            '<div class="ps-done"><h3>' + esc(heading) + '</h3><p>' + esc(message) + '</p>' +
+                '<pre class="ps-code"><code>' + esc(pySolution(s)) + '</code></pre>' +
+                '<div class="quiz-actions">' + buttons + '</div></div>';
+    }
+
+    function pyRenderStage() {
+        var holder = document.getElementById('py-stage');
+        if (!holder) return;
+        var s = allPython()[py.idx];
+        if (!s) return;
+        if (!py.run || py.run.snippetId !== s.id) pyStartSnippet();
+        var r = py.run;
+        if (r.stage === 0) holder.innerHTML = pyRenderGuided(s, r);
+        else if (r.stage === 1) holder.innerHTML = pyRenderFull(s, r);
+        else holder.innerHTML = pyRenderComplete(s, r);
+        pyWire(s, r);
+    }
+
+    function pyRender() {
+        var root = document.getElementById('python-root');
+        if (!root) return;
+        var list = allPython();
+        if (!list.length) {
+            root.innerHTML = '<div class="quiz-setup"><p>No Python snippets yet. Add them in the Admin Panel (Study Content &rarr; Python Builder).</p></div>';
+            return;
+        }
+        py.idx = Math.max(0, Math.min(py.idx, list.length - 1));
+        var s = list[py.idx];
+        var chips = list.map(function (item, i) {
+            return '<button type="button" class="filter-chip' + (i === py.idx ? ' active' : '') +
+                '" data-python-snippet="' + i + '">' + esc(item.title || ('Snippet ' + (i + 1))) +
+                ' (' + pyLines(item).length + ' lines)</button>';
+        }).join('');
+
+        root.innerHTML = '<div class="filter-chips ps-snippets" id="py-snippets">' + chips + '</div>' +
+            (s.intro ? '<p class="quiz-setup-hint">' + safeHtml(s.intro) + '</p>' : '') +
+            '<div class="flashcard ps-card"><div class="flashcard-inner"><div class="ps-face" id="py-stage"></div></div></div>';
+
+        document.getElementById('py-snippets').onclick = function (e) {
+            var chip = e.target.closest ? e.target.closest('.filter-chip') : null;
+            if (!chip) return;
+            py.idx = parseInt(chip.getAttribute('data-python-snippet'), 10);
+            py.run = null;
+            pyRender();
+        };
+        if (!py.run || py.run.snippetId !== s.id) pyStartSnippet();
+        pyRenderStage();
+    }
+
+    function pyNextSnippet() {
+        var list = allPython();
+        if (!list.length) return;
+        py.idx = (py.idx + 1) % list.length;
+        py.run = null;
+        pyRender();
+    }
+
+    function pyWire(s, r) {
+        var holder = document.getElementById('py-stage');
+        if (!holder) return;
+        var on = function (id, fn) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('click', fn);
+        };
+
+        var lineInput = document.getElementById('py-line-input');
+        if (lineInput) lineInput.addEventListener('input', function () { r.lineInput = lineInput.value; });
+        var fullInput = document.getElementById('py-full-input');
+        if (fullInput) fullInput.addEventListener('input', function () { r.fullInput = fullInput.value; });
+
+        on('py-check-line', function () {
+            var current = pyLines(s)[r.lineIdx];
+            var input = document.getElementById('py-line-input');
+            r.lineInput = input ? input.value : r.lineInput;
+            r.lineChecked = pyNormalizeLine(r.lineInput) === pyNormalizeLine(current.code);
+            r.lineRevealed = false;
+            r.attempts++;
+            pyRenderStage();
+        });
+        on('py-next-line', function () {
+            if (r.lineChecked !== true) return;
+            r.completed.push(String(pyLines(s)[r.lineIdx].code || ''));
+            r.lineIdx++;
+            r.lineInput = '';
+            r.lineChecked = null;
+            r.lineRevealed = false;
+            r.lineHint = false;
+            if (r.lineIdx >= pyLines(s).length) {
+                r.stage = 1;
+                r.fullInput = '';
+                r.fullChecked = null;
+                r.fullHint = false;
+            }
+            pyRenderStage();
+        });
+        on('py-clear-line', function () {
+            r.lineInput = '';
+            r.lineChecked = null;
+            r.lineRevealed = false;
+            pyRenderStage();
+        });
+        on('py-show-line', function () {
+            var current = pyLines(s)[r.lineIdx];
+            r.lineInput = String(current.code || '');
+            r.lineChecked = true;
+            r.lineRevealed = true;
+            r.attempts++;
+            pyRenderStage();
+        });
+        on('py-line-hint', function () { r.lineHint = !r.lineHint; pyRenderStage(); });
+        on('py-to-full', function () {
+            r.stage = 1;
+            r.fullInput = '';
+            r.fullChecked = null;
+            r.fullHint = false;
+            pyRenderStage();
+        });
+        on('py-check-full', function () {
+            var input = document.getElementById('py-full-input');
+            r.fullInput = input ? input.value : r.fullInput;
+            r.fullChecked = true;
+            r.fullOk = pyNormalizeCode(r.fullInput) === pyNormalizeCode(pySolution(s));
+            r.attempts++;
+            if (r.fullOk) r.stage = 2;
+            pyRenderStage();
+        });
+        on('py-clear-full', function () {
+            r.fullInput = '';
+            r.fullChecked = null;
+            r.fullOk = false;
+            pyRenderStage();
+        });
+        on('py-show-full', function () {
+            r.fullInput = pySolution(s);
+            r.fullChecked = true;
+            r.fullOk = false;
+            r.fullRevealed = true;
+            r.stage = 2;
+            pyRenderStage();
+        });
+        on('py-full-hint', function () { r.fullHint = !r.fullHint; pyRenderStage(); });
+        on('py-to-guided', function () {
+            r.stage = 0;
+            r.lineIdx = 0;
+            r.completed = [];
+            r.lineInput = '';
+            r.lineChecked = null;
+            r.lineRevealed = false;
+            r.lineHint = false;
+            pyRenderStage();
+        });
+        on('py-try-full', function () {
+            r.stage = 1;
+            r.fullInput = '';
+            r.fullChecked = null;
+            r.fullOk = false;
+            r.fullRevealed = false;
+            r.fullHint = false;
+            pyRenderStage();
+        });
+        on('py-restart', function () { py.run = null; pyRender(); });
+        on('py-next-snippet', pyNextSnippet);
+
+        holder.onkeydown = function (e) {
+            if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+            if (e.target && e.target.id === 'py-line-input') {
+                e.preventDefault();
+                var checkLine = document.getElementById('py-check-line');
+                if (checkLine) checkLine.click();
+            } else if (e.target && e.target.id === 'py-full-input') {
+                e.preventDefault();
+                var checkFull = document.getElementById('py-check-full');
+                if (checkFull) checkFull.click();
+            }
+        };
+    }
+
+    function buildPythonSection(main) {
+        var sec = document.createElement('section');
+        sec.id = 'study-python';
+        var h1 = document.createElement('h1');
+        h1.textContent = 'Python Builder';
+        sec.appendChild(h1);
+
+        var meta = document.createElement('div');
+        meta.className = 'chapter-meta';
+        var sub = document.createElement('p');
+        sub.className = 'chapter-subtitle';
+        sub.textContent = 'Build a program one line at a time, then write the complete solution from memory. Python indentation is checked.';
+        meta.appendChild(sub);
+        sec.appendChild(meta);
+
+        var root = document.createElement('div');
+        root.id = 'python-root';
+        sec.appendChild(root);
+        main.appendChild(sec);
     }
 
     // =================================================================
@@ -1511,12 +1888,14 @@ window.Study = (function () {
         buildFlashcardsSection(main);
         buildQuizSection(main);
         buildPseudoSection(main);
+        buildPythonSection(main);
 
         fcBuildDeck();
         fcRenderFilters();
         fcRender();
         qzRenderSetup();
         psRender();
+        pyRender();
     }
 
     return { init: init, icons: ICONS };

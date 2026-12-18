@@ -1302,6 +1302,31 @@
         .ps-done h3 { font-size: 1.3rem; color: white; margin-bottom: 0.3rem; }
         .ps-done .ps-code { text-align: left; margin-top: 0.9rem; }
 
+        /* Python Builder reuses the study card and feedback styles above. */
+        .py-prompt-label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 0.55rem 0 0.35rem;
+        }
+        .py-input {
+            min-height: 3.2em;
+            line-height: 1.5;
+            white-space: pre;
+            tab-size: 4;
+            resize: vertical;
+        }
+        .py-full-input { min-height: 19rem; }
+        .py-code-empty {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding: 0.8rem 1rem;
+            background: #0a0a0a;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            margin: 0.6rem 0 0.9rem;
+        }
+
         @media (max-width: 640px) {
             .quiz-options { grid-template-columns: 1fr; }
             .flashcard-front,
@@ -1374,6 +1399,7 @@
                 <div class="nav-item" data-target="study-flashcards" onclick="showSection('study-flashcards')"><span class="nav-icon" id="nav-icon-flashcards"></span>Flashcards</div>
                 <div class="nav-item" data-target="study-quiz" onclick="showSection('study-quiz')"><span class="nav-icon" id="nav-icon-quiz"></span>Quiz</div>
                 <div class="nav-item" data-target="study-pseudocode" onclick="showSection('study-pseudocode')"><span class="nav-icon" id="nav-icon-pseudocode"></span>Pseudocode Builder</div>
+                <div class="nav-item" data-target="study-python" onclick="showSection('study-python')"><span class="nav-icon" id="nav-icon-python"></span>Python Builder</div>
             </div>
             <div class="nav-label" style="margin-top: 2rem;">Settings</div>
             <a class="nav-item" href="admin.html">Admin Panel</a>
@@ -1395,7 +1421,7 @@
             var icons = window.Study && window.Study.icons;
             if (!icons) return;
             [['nav-icon-flashcards', icons.cards], ['nav-icon-quiz', icons.clipboard],
-             ['nav-icon-pseudocode', icons.code]].forEach(function (pair) {
+             ['nav-icon-pseudocode', icons.code], ['nav-icon-python', icons.code]].forEach(function (pair) {
                 var holder = document.getElementById(pair[0]);
                 if (holder) holder.innerHTML = pair[1];
             });

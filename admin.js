@@ -36,7 +36,7 @@ var state = {
     db: null,
     selectedChapterId: null,
     openUids: {},
-    view: 'chapters'   // 'chapters' | 'flashcards' | 'quiz' | 'pseudocode'
+    view: 'chapters'   // 'chapters' | 'flashcards' | 'quiz' | 'pseudocode' | 'python'
 };
 
 function ensureStudyArrays() {
@@ -44,6 +44,7 @@ function ensureStudyArrays() {
     if (!Array.isArray(state.db.flashcards)) state.db.flashcards = [];
     if (!Array.isArray(state.db.quiz)) state.db.quiz = [];
     if (!Array.isArray(state.db.pseudocode)) state.db.pseudocode = [];
+    if (!Array.isArray(state.db.python)) state.db.python = [];
 }
 
 var BLOCK_TYPES = [
@@ -214,6 +215,7 @@ function renderChapterList() {
     var fcNav = document.getElementById('study-nav-flashcards');
     var qzNav = document.getElementById('study-nav-quiz');
     var psNav = document.getElementById('study-nav-pseudocode');
+    var pyNav = document.getElementById('study-nav-python');
     if (fcNav && qzNav) {
         fcNav.classList.toggle('selected', state.view === 'flashcards');
         qzNav.classList.toggle('selected', state.view === 'quiz');
@@ -225,6 +227,11 @@ function renderChapterList() {
             psNav.classList.toggle('selected', state.view === 'pseudocode');
             document.getElementById('study-ps-count').textContent =
                 (state.db.pseudocode ? state.db.pseudocode.length : 0) + ' snippets';
+        }
+        if (pyNav) {
+            pyNav.classList.toggle('selected', state.view === 'python');
+            document.getElementById('study-py-count').textContent =
+                (state.db.python ? state.db.python.length : 0) + ' snippets';
         }
     }
 }
@@ -977,12 +984,11 @@ function renderPseudoEditor() {
     ensureStudyArrays();
 
     var wrap = el('div', 'editor-card');
-    wrap.appendChild(el('h2', '', 'Pseudocode Builder (UDD)'));
+    wrap.appendChild(el('h2', '', 'Pseudocode Builder'));
     wrap.appendChild(el('div', 'inline-note',
         'Powers the <strong>Pseudocode Builder</strong> game. Give each line the <strong>code</strong> and an ' +
-        '<strong>English task</strong> — the task is where the student gets the names (MyDay, MyPtr\u2026), ' +
-        'so the syntax has to come from them. Tick which tokens are <strong>blanked</strong> in the keyword ' +
-        'stages (keywords and punctuation only, never the datatype name). The game then runs: keywords \u2192 ' +
+        '<strong>English task</strong> that explains what to write without giving away the syntax. Tick which tokens are ' +
+        '<strong>blanked</strong> in the keyword stages (syntax tokens only). The game then runs: keywords \u2192 ' +
         'whole snippet \u2192 token bank (with decoys) \u2192 type each line \u2192 write it from memory.'));
 
     var addBtn = el('button', 'primary', '+ New snippet');
@@ -1094,7 +1100,7 @@ function renderPseudoRow(snippets, snippet, i) {
     row1.appendChild(titleWrap); row1.appendChild(idWrap);
     form.appendChild(row1);
 
-    form.appendChild(el('label', '', 'Chapter (usually data-types)'));
+    form.appendChild(el('label', '', 'Chapter'));
     form.appendChild(chapterSelect(state.db.chapters, snippet.chapter, function (v) { snippet.chapter = v; }));
 
     form.appendChild(el('label', '', 'Intro (one line above the game)'));
@@ -1201,6 +1207,214 @@ function renderPseudoRow(snippets, snippet, i) {
     return row;
 }
 
+// ---------- Python Builder editor ----------
+function pythonWarnings(snippet) {
+    var warnings = [];
+    var lines = Array.isArray(snippet.lines) ? snippet.lines : [];
+    if (!snippet.title) warnings.push('Add a title for the snippet chip');
+    if (!snippet.task) warnings.push('Add the task shown to the learner');
+    if (lines.length < 2) warnings.push('A Python snippet needs at least 2 lines');
+    lines.forEach(function (line, i) {
+        if (!String(line.code || '').trim()) warnings.push('Line ' + (i + 1) + ' has no Python code');
+        if (!String(line.q || '').trim()) warnings.push('Line ' + (i + 1) + ' has no prompt');
+    });
+    return warnings;
+}
+
+function renderPythonEditor() {
+    var holder = document.getElementById('chapter-editor');
+    holder.innerHTML = '';
+    ensureStudyArrays();
+
+    var wrap = el('div', 'editor-card');
+    wrap.appendChild(el('h2', '', 'Python Builder'));
+    wrap.appendChild(el('div', 'inline-note',
+        'Powers the <strong>Python Builder</strong>. Each snippet is practised line by line, then as a complete program. ' +
+        'Use four spaces for indentation; the full-program check preserves leading whitespace and Python block structure.'));
+
+    var addBtn = el('button', 'primary', '+ New Python snippet');
+    addBtn.onclick = function () {
+        var chapter = state.db.chapters.filter(function (ch) { return ch.id === 'searching-algorithms'; })[0];
+        var snippet = {
+            id: slug('py-' + Date.now()),
+            title: 'New Python snippet',
+            chapter: chapter ? chapter.id : (state.db.chapters.length ? state.db.chapters[0].id : ''),
+            intro: '',
+            task: 'Describe the Python program the learner must write.',
+            hint: '',
+            lines: [{ code: 'def example():', q: 'Define the function.', hint: '' }]
+        };
+        ensureUid(snippet);
+        state.db.python.push(snippet);
+        state.openUids[snippet._uid] = true;
+        renderAll();
+    };
+    wrap.appendChild(addBtn);
+
+    if (!state.db.python.length) {
+        wrap.appendChild(el('div', 'empty-chapter', 'No Python snippets yet — create the first one.'));
+    }
+    var list = el('div', 'blist');
+    state.db.python.forEach(function (snippet, i) {
+        list.appendChild(renderPythonRow(state.db.python, snippet, i));
+    });
+    wrap.appendChild(list);
+    holder.appendChild(wrap);
+}
+
+function renderPythonRow(snippets, snippet, i) {
+    ensureUid(snippet);
+    var uid = snippet._uid;
+    var isOpen = !!state.openUids[uid];
+    var lines = Array.isArray(snippet.lines) ? snippet.lines : [];
+    snippet.lines = lines;
+
+    var row = el('div', 'brow');
+    var head = el('div', 'brow-head');
+    var badge = el('span', 'badge', esc(snippet.chapter || '\u2014'));
+    var previewEl = el('span', 'brow-preview',
+        esc(snippet.title || '(untitled)') + ' \u00b7 ' + lines.length + ' Python lines');
+    var toggle = function () {
+        if (state.openUids[uid]) delete state.openUids[uid];
+        else state.openUids[uid] = true;
+        renderAll();
+    };
+    [badge, previewEl].forEach(function (node) {
+        node.style.cursor = 'pointer';
+        node.title = isOpen ? 'Collapse editor' : 'Open editor';
+        node.onclick = toggle;
+    });
+    head.appendChild(badge);
+
+    var warnings = pythonWarnings(snippet);
+    if (warnings.length) {
+        var warnBadge = el('span', 'badge warn', 'Check content');
+        warnBadge.title = warnings.join('\n');
+        warnBadge.style.cursor = 'pointer';
+        warnBadge.onclick = toggle;
+        head.appendChild(warnBadge);
+    }
+    head.appendChild(previewEl);
+
+    var up = el('button', '', '&uarr;'); up.title = 'Move up'; up.disabled = i === 0;
+    var down = el('button', '', '&darr;'); down.title = 'Move down'; down.disabled = i === snippets.length - 1;
+    var edit = el('button', isOpen ? 'primary' : '', isOpen ? 'Done' : 'Edit');
+    var del = el('button', 'danger', '&times;'); del.title = 'Delete snippet';
+    up.onclick = function (e) { e.stopPropagation(); swap(snippets, i, i - 1); };
+    down.onclick = function (e) { e.stopPropagation(); swap(snippets, i, i + 1); };
+    edit.onclick = function (e) { e.stopPropagation(); toggle(); };
+    del.onclick = function (e) {
+        e.stopPropagation();
+        if (confirm('Delete Python snippet "' + (snippet.title || 'untitled') + '"?')) {
+            snippets.splice(i, 1);
+            delete state.openUids[uid];
+            renderAll();
+        }
+    };
+    head.appendChild(up); head.appendChild(down); head.appendChild(edit); head.appendChild(del);
+    row.appendChild(head);
+    if (!isOpen) return row;
+
+    var form = el('div', 'brow-form');
+    var row1 = el('div', 'field-row');
+    var titleWrap = el('div');
+    titleWrap.appendChild(el('label', '', 'Title (the chip in the builder)'));
+    var titleIn = el('input', '');
+    titleIn.type = 'text';
+    titleIn.value = snippet.title || '';
+    bindInput(titleIn, function () { snippet.title = titleIn.value; });
+    titleWrap.appendChild(titleIn);
+
+    var idWrap = el('div');
+    idWrap.appendChild(el('label', '', 'ID (unique, auto-slugs on save)'));
+    var idIn = el('input', '');
+    idIn.type = 'text';
+    idIn.value = snippet.id || '';
+    idIn.addEventListener('change', function () {
+        snippet.id = slug(idIn.value);
+        idIn.value = snippet.id;
+    });
+    idWrap.appendChild(idIn);
+    row1.appendChild(titleWrap); row1.appendChild(idWrap);
+    form.appendChild(row1);
+
+    form.appendChild(el('label', '', 'Chapter'));
+    form.appendChild(chapterSelect(state.db.chapters, snippet.chapter, function (value) { snippet.chapter = value; }));
+
+    form.appendChild(el('label', '', 'Intro (shown above the exercise)'));
+    var intro = el('textarea', '');
+    intro.rows = 2;
+    intro.value = snippet.intro || '';
+    bindInput(intro, function () { snippet.intro = intro.value; });
+    form.appendChild(intro);
+
+    form.appendChild(el('label', '', 'Task — what the learner must implement'));
+    var task = el('textarea', '');
+    task.rows = 3;
+    task.value = snippet.task || '';
+    bindInput(task, function () { snippet.task = task.value; });
+    form.appendChild(task);
+
+    form.appendChild(el('label', '', 'Full-program hint'));
+    var hint = el('textarea', '');
+    hint.rows = 2;
+    hint.value = snippet.hint || '';
+    bindInput(hint, function () { snippet.hint = hint.value; });
+    form.appendChild(hint);
+
+    var sub = el('div', 'subblocks');
+    sub.appendChild(el('div', 'mini-label', 'Lines — code, prompt and optional line hint'));
+    lines.forEach(function (line, li) {
+        var block = el('div', 'ps-blank-editor');
+        var lineHead = el('div', 'ps-blank-head');
+        lineHead.appendChild(el('span', 'mini-label', 'Line ' + (li + 1)));
+        var acts = el('div', '');
+        var upLine = el('button', '', '&uarr;'); upLine.title = 'Move line up'; upLine.disabled = li === 0;
+        var downLine = el('button', '', '&darr;'); downLine.title = 'Move line down'; downLine.disabled = li === lines.length - 1;
+        var remove = el('button', 'danger', 'Remove');
+        upLine.onclick = function () { var temp = lines[li - 1]; lines[li - 1] = lines[li]; lines[li] = temp; renderAll(); };
+        downLine.onclick = function () { var temp = lines[li + 1]; lines[li + 1] = lines[li]; lines[li] = temp; renderAll(); };
+        remove.onclick = function () { lines.splice(li, 1); renderAll(); };
+        acts.appendChild(upLine); acts.appendChild(downLine); acts.appendChild(remove);
+        lineHead.appendChild(acts);
+        block.appendChild(lineHead);
+
+        block.appendChild(el('label', '', 'Python code (keep leading spaces for indentation)'));
+        var code = el('textarea', '');
+        code.rows = 2;
+        code.style.fontFamily = 'var(--code-font)';
+        code.value = line.code || '';
+        bindInput(code, function () { line.code = code.value; });
+        block.appendChild(code);
+
+        block.appendChild(el('label', '', 'Prompt for this line'));
+        var prompt = el('input', '');
+        prompt.type = 'text';
+        prompt.value = line.q || '';
+        bindInput(prompt, function () { line.q = prompt.value; });
+        block.appendChild(prompt);
+
+        block.appendChild(el('label', '', 'Optional hint for this line'));
+        var lineHint = el('textarea', '');
+        lineHint.rows = 2;
+        lineHint.value = line.hint || '';
+        bindInput(lineHint, function () { line.hint = lineHint.value; });
+        block.appendChild(lineHint);
+        sub.appendChild(block);
+    });
+
+    var addLine = el('button', '', '+ Add line');
+    addLine.onclick = function () {
+        lines.push({ code: '', q: '', hint: '' });
+        renderAll();
+    };
+    sub.appendChild(addLine);
+    form.appendChild(sub);
+
+    row.appendChild(form);
+    return row;
+}
+
 // ---------- Save ----------
 async function saveToGitHub() {
     if (!state.settings || !state.db) return;
@@ -1254,6 +1468,8 @@ function renderAll() {
         renderQuizEditor();
     } else if (state.view === 'pseudocode') {
         renderPseudoEditor();
+    } else if (state.view === 'python') {
+        renderPythonEditor();
     } else {
         renderChapterEditor();
     }
@@ -1272,6 +1488,7 @@ function bindUI() {
     document.getElementById('study-nav-flashcards').onclick = function () { setView('flashcards'); };
     document.getElementById('study-nav-quiz').onclick = function () { setView('quiz'); };
     document.getElementById('study-nav-pseudocode').onclick = function () { setView('pseudocode'); };
+    document.getElementById('study-nav-python').onclick = function () { setView('python'); };
 
     document.getElementById('btn-settings').onclick = function () {
         var ls = document.getElementById('login-screen');
