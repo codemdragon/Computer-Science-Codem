@@ -452,6 +452,8 @@
             border-color: var(--accent-blue-bright);
         }
 
+        .resource-link { margin: 0.25rem 0.4rem 0.25rem 0; white-space: normal; }
+
         .chip svg {
             width: 15px;
             height: 15px;
@@ -1501,6 +1503,18 @@
                     code.textContent = b.text || '';
                     pre.appendChild(code);
                     return pre;
+                }
+
+                case 'link': {
+                    var url = String(b.url || '').trim();
+                    if (url.slice(0, 8).toLowerCase() !== 'https://' && url.slice(0, 7).toLowerCase() !== 'http://') return null;
+                    var link = document.createElement('a');
+                    link.className = 'chip resource-link';
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = b.text || url;
+                    return link;
                 }
 
                 case 'table': {

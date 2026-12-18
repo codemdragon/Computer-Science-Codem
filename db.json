@@ -1035,6 +1035,150 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sorting-algorithms",
+      "title": "Sorting Algorithms",
+      "blocks": [
+        {
+          "type": "h2",
+          "text": "Types of Sorting Algorithms"
+        },
+        {
+          "type": "list",
+          "style": "ol",
+          "items": [
+            "Bubble Sort",
+            "Insertion Sort"
+          ]
+        },
+        {
+          "type": "card",
+          "title": "Bubble Sort",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "<strong>Definition:</strong> A method of sorting data in an array into alphabetical or numerical order by comparing adjacent items and swapping them if they are in the wrong order."
+            },
+            {
+              "type": "p",
+              "text": "<strong>Important Vars:</strong> <code>myList</code>, <code>upperBound</code>, <code>lowerBound</code>, <code>index</code>, <code>swap</code>, <code>temp</code>, <code>top</code>"
+            },
+            {
+              "type": "h3",
+              "text": "How it works:"
+            },
+            {
+              "type": "list",
+              "style": "ul",
+              "items": [
+                "Start at the beginning of the list and compare the first two adjacent items.",
+                "If the first item is bigger than the next item, swap them using a <code>temp</code> variable and set <code>swap</code> to <code>TRUE</code>.",
+                "Move one step forward and repeat the comparison for every adjacent pair up to <code>top - 1</code>.",
+                "After each full pass, the largest unsorted item has bubbled to the end, so decrease <code>top</code> by <code>1</code> to ignore the already sorted end.",
+                "Repeat passes until a full pass finishes with no swaps (<code>NOT swap</code>) or <code>top = 0</code>."
+              ]
+            },
+            {
+              "type": "h3",
+              "text": "Python"
+            },
+            {
+              "type": "code",
+              "text": "def bubble_sort(myList):\n    lowerBound = 0\n    upperBound = len(myList) - 1\n    top = upperBound\n    swap = True\n\n    while swap and top > 0:\n        swap = False\n        for index in range(lowerBound, top):\n            if myList[index] > myList[index + 1]:\n                temp = myList[index]\n                myList[index] = myList[index + 1]\n                myList[index + 1] = temp\n                swap = True\n        top = top - 1\n\n    return myList"
+            },
+            {
+              "type": "h3",
+              "text": "Pseudocode"
+            },
+            {
+              "type": "code",
+              "text": "DECLARE myList : ARRAY[0:8] OF INTEGER\nDECLARE upperBound, lowerBound, index, temp, top : INTEGER\nDECLARE swap : BOOLEAN\nupperBound ← 8\nlowerBound ← 0\ntop ← upperBound\nREPEAT\n    swap ← FALSE\n    FOR index ← lowerBound TO top - 1\n        IF myList[index] > myList[index + 1]\n        THEN\n            temp ← myList[index]\n            myList[index] ← myList[index + 1]\n            myList[index + 1] ← temp\n            swap ← TRUE\n        ENDIF\n    NEXT\n    top ← top - 1\nUNTIL (NOT swap) OR (top = 0)"
+            }
+          ]
+        },
+        {
+          "type": "card",
+          "title": "Insertion Sort",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "<strong>Definition:</strong> an insertion sort sorts data in a list into alphabetical or numerical order by placng each item in turn in the correct position in a sorted list. <em>(Oficial sir mak explination)</em>"
+            },
+            {
+              "type": "p",
+              "text": "<strong>Important Vars:</strong> <code>numbers</code>, <code>current_value</code>, <code>position</code>, <code>i</code>"
+            },
+            {
+              "type": "h3",
+              "text": "How it works (Deck of Cards Analogy):"
+            },
+            {
+              "type": "p",
+              "text": "Think of sorting a hand of playing cards. You keep the cards you have already sorted in your left hand, and pick up one new card at a time from the messy pile on the right, sliding it into its correct spot."
+            },
+            {
+              "type": "p",
+              "text": "Imagine you have a messy list of numbers: <code>[5, 2, 4, 1, 3]</code>. You split this list into two parts: a sorted part on the left (your sorted hand) and an unsorted part on the right (the remaining cards)."
+            },
+            {
+              "type": "p",
+              "text": "<strong>1. Start with the first item:</strong> Consider the first number (<code>5</code>) as already sorted by itself in your hand. <code>[5] | 2, 4, 1, 3</code>"
+            },
+            {
+              "type": "p",
+              "text": "<strong>2. Pick the next number (<code>2</code>):</strong> Compare it with the sorted part (<code>5</code>). Since <code>2</code> is smaller than <code>5</code>, shift <code>5</code> to the right and insert <code>2</code> in front of it. <code>[2, 5] | 4, 1, 3</code>"
+            },
+            {
+              "type": "p",
+              "text": "<strong>3. Pick the next number (<code>4</code>):</strong> Compare it moving backward through the sorted part. <code>4</code> is smaller than <code>5</code> (shift <code>5</code> right), but larger than <code>2</code> (stop). Insert <code>4</code> between them. <code>[2, 4, 5] | 1, 3</code>"
+            },
+            {
+              "type": "p",
+              "text": "<strong>4. Pick the next number (<code>1</code>):</strong> <code>1</code> is smaller than <code>5</code>, <code>4</code>, and <code>2</code>. Shift all of them right and insert <code>1</code> at the very beginning. <code>[1, 2, 4, 5] | 3</code>"
+            },
+            {
+              "type": "p",
+              "text": "<strong>5. Pick the last number (<code>3</code>):</strong> Shift <code>5</code> and <code>4</code> right, stop at <code>2</code>, and insert <code>3</code>. <code>[1, 2, 3, 4, 5]</code>"
+            },
+            {
+              "type": "h3",
+              "text": "Python"
+            },
+            {
+              "type": "code",
+              "text": "def insertion_sort(numbers):\n    # Start from the second item (index 1)\n    for i in range(1, len(numbers)):\n        current_value = numbers[i]\n        position = i\n\n        # Shift larger items to the right to make room\n        while position > 0 and numbers[position - 1] > current_value:\n            numbers[position] = numbers[position - 1]\n            position -= 1\n\n        # Insert the current value into its correct spot\n        numbers[position] = current_value\n\n    return numbers\n\nprint(insertion_sort([5, 2, 4, 1, 3]))\n# Output: [1, 2, 3, 4, 5]"
+            },
+            {
+              "type": "h3",
+              "text": "Pseudocode"
+            },
+            {
+              "type": "code",
+              "text": "FUNCTION InsertionSort(List : ARRAY[1:5] OF INTEGER) RETURNS ARRAY[1:5] OF INTEGER\n    DECLARE Index, Position, CurrentValue : INTEGER\n    FOR Index ← 2 TO 5\n        CurrentValue ← List[Index]\n        Position ← Index\n        WHILE Position > 1 AND List[Position - 1] > CurrentValue\n            List[Position] ← List[Position - 1]\n            Position ← Position - 1\n        ENDWHILE\n        List[Position] ← CurrentValue\n    ENDFOR\n    RETURN List\nENDFUNCTION"
+            }
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Helpful Resources"
+        },
+        {
+          "type": "link",
+          "text": "Insertion sort visualizer",
+          "url": "https://coddy.tech/visualize/sorting/insertion-sort?view=bars&speed=2&size=14"
+        },
+        {
+          "type": "link",
+          "text": "Bubble sort visualizer",
+          "url": "https://coddy.tech/visualize/sorting/bubble-sort?view=bars&speed=2&size=14"
+        },
+        {
+          "type": "link",
+          "text": "Android app (searching and sorting algorithms)",
+          "url": "https://play.google.com/store/apps/details?id=com.fazil.algorithms"
+        }
+      ]
     }
   ],
   "flashcards": [
@@ -2608,6 +2752,301 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ps-bubble-sort",
+      "title": "Bubble Sort",
+      "intro": "Bubble Sort",
+      "chapter": "sorting-algorithms",
+      "task": "Write the Bubble Sort pseudocode for myList.",
+      "distractors": [
+        "VAR",
+        "DEFINE",
+        "END",
+        "WHILE",
+        "IF",
+        "THEN",
+        "ELSE",
+        "FOR",
+        "TO",
+        "NEXT",
+        "REPEAT",
+        "UNTIL",
+        "TRUE",
+        "FALSE",
+        "=",
+        ":=",
+        "<-",
+        "RETURN",
+        "INTEGER",
+        "BOOLEAN"
+      ],
+      "lines": [
+        {
+          "code": "DECLARE myList : ARRAY[0:8] OF INTEGER",
+          "q": "Declare myList as an array of 9 integers with indexes 0 to 8.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "DECLARE upperBound, lowerBound, index, temp, top : INTEGER",
+          "q": "Declare upperBound, lowerBound, index, temp, and top as integers.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "DECLARE swap : BOOLEAN",
+          "q": "Declare swap as a BOOLEAN.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "upperBound ← 8",
+          "q": "Set upperBound to 8.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "lowerBound ← 0",
+          "q": "Set lowerBound to 0.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "top ← upperBound",
+          "q": "Set top to upperBound.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "REPEAT",
+          "q": "Begin a REPEAT loop.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    swap ← FALSE",
+          "q": "Set swap to FALSE before each pass.",
+          "drill": [
+            1,
+            2
+          ]
+        },
+        {
+          "code": "    FOR index ← lowerBound TO top - 1",
+          "q": "Loop index from lowerBound to top - 1.",
+          "drill": [
+            0,
+            4
+          ]
+        },
+        {
+          "code": "        IF myList[index] > myList[index + 1]",
+          "q": "If the current item is bigger than the next item.",
+          "drill": [
+            0,
+            5
+          ]
+        },
+        {
+          "code": "        THEN",
+          "q": "Begin the THEN branch.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "            temp ← myList[index]",
+          "q": "Store the current item in temp.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "            myList[index] ← myList[index + 1]",
+          "q": "Move the next item to the current position.",
+          "drill": [
+            4
+          ]
+        },
+        {
+          "code": "            myList[index + 1] ← temp",
+          "q": "Move temp into the next position.",
+          "drill": [
+            6
+          ]
+        },
+        {
+          "code": "            swap ← TRUE",
+          "q": "Set swap to TRUE.",
+          "drill": [
+            2
+          ]
+        },
+        {
+          "code": "        ENDIF",
+          "q": "Close the IF statement.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    NEXT",
+          "q": "Advance to the next index.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    top ← top - 1",
+          "q": "Decrease top by 1.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "UNTIL (NOT swap) OR (top = 0)",
+          "q": "Repeat until NOT swap or top = 0.",
+          "drill": [
+            0,
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-insertion-sort",
+      "title": "Insertion Sort",
+      "intro": "Insertion Sort",
+      "chapter": "sorting-algorithms",
+      "task": "Write the Insertion Sort pseudocode for List.",
+      "distractors": [
+        "VAR",
+        "DEFINE",
+        "END",
+        "WHILE",
+        "IF",
+        "THEN",
+        "ELSE",
+        "FOR",
+        "TO",
+        "NEXT",
+        "REPEAT",
+        "UNTIL",
+        "TRUE",
+        "FALSE",
+        "=",
+        ":=",
+        "<-",
+        "RETURN",
+        "INTEGER",
+        "ARRAY"
+      ],
+      "lines": [
+        {
+          "code": "FUNCTION InsertionSort(List : ARRAY[1:5] OF INTEGER) RETURNS ARRAY[1:5] OF INTEGER",
+          "q": "Declare InsertionSort for an integer array with five items; return the array.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    DECLARE Index, Position, CurrentValue : INTEGER",
+          "q": "Declare Index, Position, and CurrentValue as integers.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    FOR Index ← 2 TO 5",
+          "q": "Loop Index from 2 to 5.",
+          "drill": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "code": "        CurrentValue ← List[Index]",
+          "q": "Store the item at Index in CurrentValue.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "        Position ← Index",
+          "q": "Set Position to Index.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "        WHILE Position > 1 AND List[Position - 1] > CurrentValue",
+          "q": "While Position is greater than 1 and the preceding item is greater than CurrentValue.",
+          "drill": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "code": "            List[Position] ← List[Position - 1]",
+          "q": "Shift the preceding item one position to the right.",
+          "drill": [
+            4
+          ]
+        },
+        {
+          "code": "            Position ← Position - 1",
+          "q": "Move Position one place to the left.",
+          "drill": [
+            1
+          ]
+        },
+        {
+          "code": "        ENDWHILE",
+          "q": "Close the WHILE loop.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "        List[Position] ← CurrentValue",
+          "q": "Insert CurrentValue at Position.",
+          "drill": [
+            4
+          ]
+        },
+        {
+          "code": "    ENDFOR",
+          "q": "Close the FOR loop.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "    RETURN List",
+          "q": "Return List.",
+          "drill": [
+            0
+          ]
+        },
+        {
+          "code": "ENDFUNCTION",
+          "q": "Close the function.",
+          "drill": [
+            0
+          ]
+        }
+      ]
     }
   ],
   "python": [
@@ -2713,6 +3152,140 @@
           "code": "    return -1",
           "q": "Return the not-found result once every item has been checked.",
           "hint": "This line runs only if the loop did not return."
+        }
+      ]
+    },
+    {
+      "id": "py-bubble-sort",
+      "title": "Bubble Sort",
+      "chapter": "sorting-algorithms",
+      "intro": "Bubble Sort",
+      "task": "Write bubble_sort(myList) to sort and return the list.",
+      "lines": [
+        {
+          "code": "def bubble_sort(myList):",
+          "q": "Define bubble_sort with myList as its parameter."
+        },
+        {
+          "code": "    lowerBound = 0",
+          "q": "Set lowerBound to zero."
+        },
+        {
+          "code": "    upperBound = len(myList) - 1",
+          "q": "Set upperBound to the last index of myList."
+        },
+        {
+          "code": "    top = upperBound",
+          "q": "Set top to upperBound."
+        },
+        {
+          "code": "    swap = True",
+          "q": "Set swap to True before the first pass."
+        },
+        {
+          "code": "    while swap and top > 0:",
+          "q": "Repeat while swaps are happening and top is greater than zero."
+        },
+        {
+          "code": "        swap = False",
+          "q": "Set swap to False before checking adjacent pairs."
+        },
+        {
+          "code": "        for index in range(lowerBound, top):",
+          "q": "Loop index from lowerBound up to, but not including, top."
+        },
+        {
+          "code": "            if myList[index] > myList[index + 1]:",
+          "q": "Compare adjacent items and enter the branch when the first is bigger."
+        },
+        {
+          "code": "                temp = myList[index]",
+          "q": "Save the first item in temp."
+        },
+        {
+          "code": "                myList[index] = myList[index + 1]",
+          "q": "Move the next item into the current position."
+        },
+        {
+          "code": "                myList[index + 1] = temp",
+          "q": "Move temp into the next position."
+        },
+        {
+          "code": "                swap = True",
+          "q": "Set swap to True after swapping."
+        },
+        {
+          "code": "        top = top - 1",
+          "q": "Decrease top by one after the pass."
+        },
+        {
+          "code": "    return myList",
+          "q": "Return myList."
+        }
+      ]
+    },
+    {
+      "id": "py-insertion-sort",
+      "title": "Insertion Sort",
+      "chapter": "sorting-algorithms",
+      "intro": "Insertion Sort",
+      "task": "Write insertion_sort(numbers) and the example call shown in the notes.",
+      "lines": [
+        {
+          "code": "def insertion_sort(numbers):",
+          "q": "Define insertion_sort with numbers as its parameter."
+        },
+        {
+          "code": "    # Start from the second item (index 1)",
+          "q": "Add the comment about starting from the second item."
+        },
+        {
+          "code": "    for i in range(1, len(numbers)):",
+          "q": "Loop from index 1 to the end of numbers."
+        },
+        {
+          "code": "        current_value = numbers[i]",
+          "q": "Store the current item in current_value."
+        },
+        {
+          "code": "        position = i",
+          "q": "Set position to i."
+        },
+        {
+          "code": "        # Shift larger items to the right to make room",
+          "q": "Add the comment about shifting larger items."
+        },
+        {
+          "code": "        while position > 0 and numbers[position - 1] > current_value:",
+          "q": "Repeat while the preceding item is larger than current_value."
+        },
+        {
+          "code": "            numbers[position] = numbers[position - 1]",
+          "q": "Shift the preceding item one position to the right."
+        },
+        {
+          "code": "            position -= 1",
+          "q": "Move position one place to the left."
+        },
+        {
+          "code": "        # Insert the current value into its correct spot",
+          "q": "Add the comment about inserting current_value."
+        },
+        {
+          "code": "        numbers[position] = current_value",
+          "q": "Insert current_value at position."
+        },
+        {
+          "code": "    return numbers",
+          "q": "Return numbers."
+        },
+        {
+          "code": "print(insertion_sort([5, 2, 4, 1, 3]))",
+          "q": "Call insertion_sort with the example list."
+        },
+        {
+          "code": "# Output: [1, 2, 3, 4, 5]",
+          "q": "Add the example output comment."
         }
       ]
     }
