@@ -952,145 +952,90 @@
     {
       "id": "declarative-programming",
       "title": "Declarative Programming",
-      "subtitle": "A logic-based programming paradigm using facts, rules and queries in Prolog.",
+      "subtitle": "Logic programming with Prolog: facts, rules, queries/goals, and logical operators.",
       "blocks": [
         {
           "type": "h2",
-          "text": "Overview"
+          "text": "Logic Programming"
         },
         {
           "type": "p",
-          "text": "<strong>Declarative programming</strong> describes what must be true about a problem rather than listing every step for how to solve it. Prolog is a language used for declarative logic programming."
+          "text": "In logic programming, programmers write down logic; these notes also call it Prolog."
         },
         {
           "type": "list",
           "style": "ul",
           "items": [
-            "<strong>Paradigm:</strong> Logic-based — state what the problem is, not how to solve it.",
-            "<strong>Language:</strong> Prolog.",
-            "<strong>Three parts:</strong> Facts (knowledge base), rules, and queries or goals."
+            "<strong>Facts:</strong> statements that are unconditionally true and form the base knowledge.",
+            "<strong>Rules:</strong> relationships between facts, defined using <code>IF</code>.",
+            "<strong>Queries / Goals:</strong> questions without <code>IF</code>; the program tries to satisfy them using facts and rules."
           ]
         },
         {
           "type": "h2",
-          "text": "1. Facts and the Knowledge Base"
+          "text": "Facts"
         },
         {
           "type": "p",
-          "text": "<strong>Facts</strong> are statements recorded as unconditionally true. A collection of facts is the knowledge base; rules can use those facts to derive more relationships."
+          "text": "Facts record statements that are unconditionally <strong>TRUE</strong> and provide the base knowledge."
         },
         {
           "type": "list",
           "style": "ul",
           "items": [
-            "Write predicate and atom names in <strong>lowercase</strong>.",
-            "End each fact with a full stop (<code>.</code>).",
-            "Use underscores instead of spaces, for example <code>dairy_product</code>.",
-            "Values in parentheses are lowercase atoms unless they are variables."
+            "Write facts in <strong>lowercase</strong>.",
+            "End each fact with a period (<code>.</code>).",
+            "Do not use spaces in names; use an underscore (<code>_</code>) instead."
           ]
         },
         {
           "type": "code",
-          "text": "dairy_product(cheese).\nmeat(beef).\nmeat(chicken).\nmeat(lamb).\nmade_with(burger, beef).\nmade_with(kofta, lamb).\nmade_with(quiche, cheese).\nmade_with(quiche, egg).\nmade_with(quiche, flour)."
-        },
-        {
-          "type": "h3",
-          "text": "Adding facts"
-        },
-        {
-          "type": "p",
-          "text": "New facts extend the knowledge base. These additional clauses record that laasi is made with two dairy products:"
-        },
-        {
-          "type": "code",
-          "text": "dairy_product(milk).\ndairy_product(yogurt).\nmade_with(laasi, milk).\nmade_with(laasi, yogurt)."
+          "text": "fact_name(example_value)."
         },
         {
           "type": "h2",
-          "text": "2. Rules"
+          "text": "Rules"
         },
         {
           "type": "p",
-          "text": "A <strong>rule</strong> describes a relationship that can be inferred when its conditions are satisfied. In Cambridge-style notation, rules use <code>IF</code>, <code>AND</code>, <code>OR</code> and <code>NOT</code>; Prolog uses the operators below."
+          "text": "Rules describe relationships between facts. Use <code>IF</code> to define a rule; conditions can be combined with <code>AND</code>, <code>OR</code>, and <code>NOT</code>."
+        },
+        {
+          "type": "code",
+          "text": "conclusion IF condition_one AND condition_two."
+        },
+        {
+          "type": "h2",
+          "text": "Query / Goal"
+        },
+        {
+          "type": "p",
+          "text": "A query or goal does not contain <code>IF</code>. The program tries to satisfy it using the facts and rules."
+        },
+        {
+          "type": "h2",
+          "text": "Logical Operators"
         },
         {
           "type": "table",
           "headers": [
-            "Logic",
-            "Cambridge-style notation",
-            "Prolog"
+            "Operator",
+            "Symbol"
           ],
           "rows": [
             [
-              "If / implies",
-              "IF",
-              ":-"
-            ],
-            [
-              "AND",
               "AND",
               ","
             ],
             [
               "OR",
-              "OR",
-              "; (sometimes shown as | in course notes)"
+              "|"
             ],
             [
-              "NOT",
               "NOT",
               "\\+"
             ]
           ]
-        },
-        {
-          "type": "note",
-          "text": "<strong>Variables</strong> start with a capital letter (for example, <code>Dish</code> or <code>Item</code>) or are written as <code>_</code>. A lowercase name such as <code>beef</code> is an atom; <code>Beef</code> is a variable."
-        },
-        {
-          "type": "h3",
-          "text": "Example rules in Prolog"
-        },
-        {
-          "type": "code",
-          "text": "meat_dish(Dish) :- made_with(Dish, Item), meat(Item).\ndairy_dish(Dish) :- made_with(Dish, Item), dairy_product(Item).\nnon_meat(Dish) :- made_with(Dish, Item), \\+ meat(Item)."
-        },
-        {
-          "type": "note",
-          "text": "The <code>non_meat</code> example succeeds when it finds an ingredient that is not recorded as meat. That alone does not prove a dish contains no meat ingredients."
-        },
-        {
-          "type": "p",
-          "text": "The same meat-dish rule can be written in Cambridge-style <code>IF</code> notation as:"
-        },
-        {
-          "type": "code",
-          "text": "meat_dish(Dish)\n    IF made_with(Dish, Item) AND meat(Item)."
-        },
-        {
-          "type": "h2",
-          "text": "3. Queries and Goals"
-        },
-        {
-          "type": "p",
-          "text": "A <strong>query</strong> (or goal) asks the knowledge base a question. It does not contain <code>IF</code>. Prolog tries to match the query against facts and rules, returning <code>true</code>, <code>false</code>, or values for variables that match."
-        },
-        {
-          "type": "list",
-          "style": "ul",
-          "items": [
-            "A query with no matching fact or rule returns <code>false</code>.",
-            "A query containing a variable can return one or more matching values.",
-            "In an interactive Prolog prompt, a query is commonly entered after <code>?-</code> and ends with a full stop."
-          ]
-        },
-        {
-          "type": "code",
-          "text": "?- meat(beef).\ntrue.\n\n?- meat(cheese).\nfalse.\n\n?- made_with(quiche, Item).\nItem = cheese ;\nItem = egg ;\nItem = flour.\n\n?- made_with(Dish, beef).\nDish = burger.\n\n?- made_with(X, Y), dairy_product(Y).\nX = quiche, Y = cheese ;\nX = laasi, Y = milk ;\nX = laasi, Y = yogurt."
-        },
-        {
-          "type": "note",
-          "text": "The query results depend on the facts and rules in the knowledge base. Here, the final query uses both the original food facts and the additional laasi facts above."
         }
       ]
     },
@@ -2052,187 +1997,6 @@
       ]
     },
     {
-      "id": "fc-declarative-paradigm",
-      "term": "Declarative Programming",
-      "definition": "A logic-based paradigm that states what should be true, rather than describing every step to solve the problem.",
-      "points": [
-        "Prolog is a declarative logic programming language",
-        "The core parts are facts, rules, and queries (goals)"
-      ],
-      "example": "Describe that a dish is meat-based when one of its ingredients is recorded as meat.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "What does declarative programming describe?",
-          "a": "What should be true, rather than every step to solve it"
-        },
-        {
-          "q": "Name the three main parts of the Prolog topic.",
-          "a": "Facts, rules, and queries (goals)"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-fact",
-      "term": "Prolog Fact",
-      "definition": "An unconditionally true statement stored in the knowledge base.",
-      "points": [
-        "Use lowercase predicate and atom names",
-        "End the fact with a full stop",
-        "Use underscores instead of spaces in names"
-      ],
-      "example": "<code>dairy_product(cheese).</code>",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "What does a Prolog fact record?",
-          "a": "A statement treated as unconditionally true"
-        },
-        {
-          "q": "How does a Prolog fact end?",
-          "a": "With a full stop"
-        },
-        {
-          "q": "How can a Prolog name contain multiple words?",
-          "a": "Use an underscore, for example dairy_product"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-knowledge-base",
-      "term": "Knowledge Base",
-      "definition": "The stored facts and rules that Prolog uses to answer queries.",
-      "points": [
-        "Facts record known information",
-        "Rules describe relationships that can be inferred"
-      ],
-      "example": "<code>meat(beef).</code> is one fact in the food knowledge base.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "What does a Prolog query use to find an answer?",
-          "a": "The facts and rules in the knowledge base"
-        },
-        {
-          "q": "What two kinds of clauses make up the stored knowledge?",
-          "a": "Facts and rules"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-rule",
-      "term": "Prolog Rule",
-      "definition": "A clause that states a relationship is true when its conditions can be satisfied.",
-      "points": [
-        "The rule head comes before <code>:-</code>",
-        "The body after <code>:-</code> contains conditions",
-        "A comma means all joined conditions must hold"
-      ],
-      "example": "<code>meat_dish(Dish) :- made_with(Dish, Item), meat(Item).</code>",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "Which operator introduces the conditions of a Prolog rule?",
-          "a": "<code>:-</code>"
-        },
-        {
-          "q": "How is AND written in Prolog?",
-          "a": "With a comma"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-variables-and-atoms",
-      "term": "Prolog Variables and Atoms",
-      "definition": "A variable starts with a capital letter or underscore; an atom is written in lowercase.",
-      "points": [
-        "<code>Item</code> is a variable",
-        "<code>_</code> is an anonymous variable",
-        "<code>beef</code> is an atom"
-      ],
-      "example": "<code>meat(Beef)</code> contains a variable; <code>meat(beef)</code> contains the atom beef.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "Why is <code>Dish</code> a Prolog variable?",
-          "a": "It starts with a capital letter"
-        },
-        {
-          "q": "In <code>meat(beef)</code>, what is beef?",
-          "a": "A lowercase atom"
-        },
-        {
-          "q": "What does a standalone <code>_</code> represent?",
-          "a": "An anonymous variable"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-logic-operators",
-      "term": "Prolog Logic Operators",
-      "definition": "Prolog uses operators to express implication, conjunction, disjunction, and negation in rules.",
-      "points": [
-        "IF / implies: <code>:-</code>",
-        "AND: <code>,</code>; OR: <code>;</code>",
-        "NOT: <code>\\+</code>"
-      ],
-      "example": "<code>made_with(Dish, Item), dairy_product(Item)</code> means both conditions must succeed.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "What Prolog symbol normally means OR?",
-          "a": "<code>;</code>"
-        },
-        {
-          "q": "What Prolog operator represents NOT in the examples?",
-          "a": "<code>\\+</code>"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-query-goal",
-      "term": "Prolog Query (Goal)",
-      "definition": "A question asked of the knowledge base; it attempts to match facts or prove a rule.",
-      "points": [
-        "A query does not contain IF",
-        "It can return true, false, or variable bindings",
-        "An interactive query commonly follows <code>?-</code> and ends with a full stop"
-      ],
-      "example": "<code>?- meat(chicken).</code> returns <code>true</code> when that fact is present.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "Does a query contain IF?",
-          "a": "No"
-        },
-        {
-          "q": "What can a successful variable query return?",
-          "a": "One or more variable bindings"
-        }
-      ]
-    },
-    {
-      "id": "fc-prolog-query-bindings",
-      "term": "Query Variable Bindings",
-      "definition": "An unbound variable in a query can match values from facts and rules.",
-      "points": [
-        "A query can have multiple solutions",
-        "Prolog reports the values that make the goal true"
-      ],
-      "example": "<code>made_with(quiche, Item)</code> matches cheese, egg, and flour.",
-      "chapter": "declarative-programming",
-      "questions": [
-        {
-          "q": "What does <code>made_with(Dish, beef)</code> bind Dish to?",
-          "a": "burger"
-        },
-        {
-          "q": "What ingredients match <code>made_with(quiche, Item)</code>?",
-          "a": "cheese, egg, and flour"
-        }
-      ]
-    },
-    {
       "id": "fc-searching-algorithm",
       "term": "Searching Algorithm",
       "definition": "An algorithm that looks for a required value in a collection of data.",
@@ -2437,6 +2201,117 @@
         {
           "q": "When does the insertion-sort shifting loop stop?",
           "a": "At the start of the list or when the previous value is not larger"
+        }
+      ]
+    },
+    {
+      "id": "fc-declarative-paradigm",
+      "term": "Logic Programming",
+      "definition": "Programmers write down logic; Prolog is the language covered in this topic.",
+      "points": [
+        "The topic is also referred to as Prolog in these notes"
+      ],
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What do programmers write in logic programming?",
+          "a": "Logic"
+        },
+        {
+          "q": "Which language is covered in this topic?",
+          "a": "Prolog"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-fact",
+      "term": "Fact",
+      "definition": "A statement that is unconditionally TRUE and forms base knowledge.",
+      "points": [
+        "Write it in lowercase",
+        "End it with a period",
+        "Use underscores instead of spaces"
+      ],
+      "example": "<code>fact_name(example_value).</code>",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does a fact represent?",
+          "a": "An unconditionally true statement"
+        },
+        {
+          "q": "How should a fact end?",
+          "a": "With a period"
+        },
+        {
+          "q": "What should replace spaces in a fact name?",
+          "a": "An underscore"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-rule",
+      "term": "Rule",
+      "definition": "A statement that describes a relationship between facts.",
+      "points": [
+        "Use IF to define a rule",
+        "Rule conditions can combine with AND, OR, and NOT"
+      ],
+      "example": "<code>conclusion IF condition_one AND condition_two.</code>",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does a rule describe?",
+          "a": "A relationship between facts"
+        },
+        {
+          "q": "Which keyword is used to define a rule?",
+          "a": "IF"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-query-goal",
+      "term": "Query / Goal",
+      "definition": "A request for the program to satisfy facts and rules.",
+      "points": [
+        "It does not contain IF",
+        "The program tries to satisfy it using facts and rules"
+      ],
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "Does a query/goal contain IF?",
+          "a": "No"
+        },
+        {
+          "q": "What does the program try to do with a query/goal?",
+          "a": "Satisfy it using facts and rules"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-logic-operators",
+      "term": "Logical Operators",
+      "definition": "Symbols used for AND, OR, and NOT in rule conditions.",
+      "points": [
+        "AND: <code>,</code>",
+        "OR: <code>|</code>",
+        "NOT: <code>\\+</code>"
+      ],
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What symbol means AND?",
+          "a": "<code>,</code>"
+        },
+        {
+          "q": "What symbol means OR?",
+          "a": "<code>|</code>"
+        },
+        {
+          "q": "What symbol means NOT?",
+          "a": "<code>\\+</code>"
         }
       ]
     }
@@ -2815,19 +2690,19 @@
       "chapter": "data-types"
     },
     {
-      "q": "What does declarative programming primarily describe?",
+      "q": "What do programmers write in logic programming?",
       "opts": [
-        "What result or relationship should hold, rather than every step to compute it",
-        "The exact order of machine instructions",
-        "Only how memory is allocated",
-        "A sequence of screen layouts"
+        "Logic",
+        "A fixed sequence of machine instructions only",
+        "Only data tables",
+        "Screen layouts"
       ],
       "ans": 0,
-      "exp": "Declarative programming states what the problem is or what should be true; the system works out how to satisfy it.",
+      "exp": "In logic programming, programmers write down logic.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Which language is used as the declarative programming example in this topic?",
+      "q": "Which language is covered in these logic-programming notes?",
       "opts": [
         "Prolog",
         "Python",
@@ -2835,235 +2710,127 @@
         "Assembly"
       ],
       "ans": 0,
-      "exp": "Prolog is a logic-based declarative programming language.",
+      "exp": "These notes cover logic programming using Prolog.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "What are the three main parts of a Prolog knowledge-based program?",
+      "q": "What is a fact?",
       "opts": [
-        "Facts, rules, and queries (goals)",
-        "Variables, loops, and arrays",
-        "Classes, methods, and objects",
-        "Input, processing, and output only"
+        "A statement that is unconditionally true",
+        "A question asked of the program",
+        "A relationship that always needs a user answer",
+        "A symbol for OR"
       ],
       "ans": 0,
-      "exp": "Facts record information, rules describe relationships, and queries ask the knowledge base questions.",
+      "exp": "Facts are statements recorded as unconditionally TRUE.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Which is a correctly written Prolog fact?",
+      "q": "Which fact follows the stated lowercase, underscore, and period conventions?",
       "opts": [
-        "<code>dairy_product(cheese).</code>",
-        "<code>Dairy_product(cheese).</code>",
-        "<code>dairy product(cheese).</code>",
-        "<code>dairy_product(Cheese)</code>"
+        "<code>fact_name(example_value).</code>",
+        "<code>Fact_name(example_value).</code>",
+        "<code>fact name(example_value).</code>",
+        "<code>fact_name(example_value)</code>"
       ],
       "ans": 0,
-      "exp": "Predicate and atom names are lowercase, spaces are not used inside names, and the fact ends with a full stop.",
+      "exp": "Use lowercase names, replace spaces with underscores, and end the fact with a period.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "In Prolog, what does the full stop at the end of a fact do?",
+      "q": "What role do facts have in logic programming?",
       "opts": [
-        "Terminates the clause",
-        "Starts a variable",
-        "Means OR",
-        "Separates two arguments"
+        "They provide the base knowledge",
+        "They ask queries",
+        "They define the NOT symbol",
+        "They replace all rules"
       ],
       "ans": 0,
-      "exp": "A full stop terminates a Prolog fact, rule, or query.",
+      "exp": "Facts are statements that are unconditionally true and form the base knowledge.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "In <code>made_with(quiche, Item)</code>, why is <code>Item</code> treated as a variable?",
+      "q": "What do rules describe?",
       "opts": [
-        "It begins with a capital letter",
-        "It is inside parentheses",
-        "It contains an underscore",
-        "It ends with a full stop"
+        "Relationships between facts",
+        "The spelling of queries",
+        "Only lowercase words",
+        "The end of a fact"
       ],
       "ans": 0,
-      "exp": "Prolog variables begin with a capital letter or an underscore. Lowercase names such as quiche are atoms.",
+      "exp": "Rules describe relationships between facts.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "What does the fact <code>made_with(quiche, egg).</code> state?",
+      "q": "Which keyword is used to define a rule in these notes?",
       "opts": [
-        "Quiche is made with egg",
-        "Egg is a dairy product",
-        "Egg is a rule",
-        "Quiche is made with every ingredient"
+        "IF",
+        "THEN",
+        "QUERY",
+        "FACT"
       ],
       "ans": 0,
-      "exp": "The fact records one relationship: quiche is made with egg. It does not state that egg is dairy.",
+      "exp": "The rule form uses IF to introduce its conditions.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Which Prolog operator means IF or implies in a rule?",
-      "opts": [
-        "<code>:-</code>",
-        "<code>,</code>",
-        "<code>;</code>",
-        "<code>\\+</code>"
-      ],
-      "ans": 0,
-      "exp": "The rule operator <code>:-</code> separates the rule head from the conditions that must hold.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Which Prolog symbol joins conditions with AND?",
+      "q": "Which symbol represents AND?",
       "opts": [
         "<code>,</code>",
-        "<code>;</code>",
-        "<code>:-</code>",
+        "<code>|</code>",
+        "<code>\\+</code>",
         "<code>.</code>"
       ],
       "ans": 0,
-      "exp": "A comma means that both conditions must be satisfied.",
+      "exp": "AND is represented by a comma.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Which Prolog operator is normally used for OR (disjunction)?",
+      "q": "Which symbol represents OR in these notes?",
       "opts": [
-        "<code>;</code>",
+        "<code>|</code>",
         "<code>,</code>",
-        "<code>:-</code>",
-        "<code>\\+</code>"
+        "<code>\\+</code>",
+        "<code>.</code>"
       ],
       "ans": 0,
-      "exp": "Prolog normally uses a semicolon for disjunction (OR). Some course notes display a vertical bar for OR notation.",
+      "exp": "OR is represented by a vertical bar.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Which Prolog operator represents NOT in the rule examples?",
+      "q": "Which symbol represents NOT in these notes?",
       "opts": [
         "<code>\\+</code>",
-        "<code>;</code>",
-        "<code>:-</code>",
-        "<code>,</code>"
+        "<code>|</code>",
+        "<code>,</code>",
+        "<code>IF</code>"
       ],
       "ans": 0,
-      "exp": "<code>\\+</code> is Prolog negation as failure: the goal following it cannot be proven from the knowledge base.",
+      "exp": "NOT is represented by <code>\\+</code>.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Using the supplied facts, what does the query <code>meat(chicken)</code> return?",
+      "q": "Which statement describes a query or goal?",
       "opts": [
-        "TRUE",
-        "FALSE",
-        "chicken = meat",
-        "It returns every meat value"
+        "It contains no IF and the program tries to satisfy it using facts and rules",
+        "It always adds a new fact",
+        "It defines all rules using IF",
+        "It is the symbol used for AND"
       ],
       "ans": 0,
-      "exp": "The knowledge base contains the fact <code>meat(chicken).</code>, so the goal succeeds.",
+      "exp": "A query or goal has no IF; the program tries to satisfy it using the facts and rules.",
       "chapter": "declarative-programming"
     },
     {
-      "q": "Using the supplied facts, what does the query <code>meat(cheese)</code> return?",
+      "q": "Which set lists the main topics in these notes?",
       "opts": [
-        "FALSE",
-        "TRUE",
-        "cheese = meat",
-        "It returns beef and lamb"
+        "Facts, rules, and queries/goals",
+        "Loops, arrays, and functions",
+        "Classes, objects, and methods",
+        "Files, records, and indexes"
       ],
       "ans": 0,
-      "exp": "There is no <code>meat(cheese).</code> fact or rule that proves cheese is meat.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "What values match the query <code>made_with(quiche, Item)</code>?",
-      "opts": [
-        "cheese, egg, flour",
-        "beef, chicken, lamb",
-        "milk, yogurt",
-        "burger, kofta"
-      ],
-      "ans": 0,
-      "exp": "The knowledge base has three made_with facts for quiche: cheese, egg, and flour.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "What value matches the query <code>made_with(Dish, beef)</code>?",
-      "opts": [
-        "burger",
-        "kofta",
-        "quiche",
-        "laasi"
-      ],
-      "ans": 0,
-      "exp": "The fact <code>made_with(burger, beef).</code> binds Dish to burger.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Which set of clauses records that laasi is made with the dairy products milk and yogurt?",
-      "opts": [
-        "<code>dairy_product(milk).</code>, <code>dairy_product(yogurt).</code>, <code>made_with(laasi, milk).</code>, and <code>made_with(laasi, yogurt).</code>",
-        "<code>meat(milk).</code>, <code>meat(yogurt).</code>, <code>made_with(milk, laasi).</code>, and <code>made_with(yogurt, laasi).</code>",
-        "<code>dairy_product(laasi).</code>, <code>made_with(milk, laasi).</code>, and <code>made_with(yogurt, laasi).</code>",
-        "<code>made_with(laasi, dairy_product(milk, yogurt)).</code>"
-      ],
-      "ans": 0,
-      "exp": "Record each dairy product with its own dairy_product fact, and record each dish-ingredient relationship with its own made_with fact.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Which clauses record that omelette is made with egg and cheese?",
-      "opts": [
-        "<code>made_with(omelette, egg).</code> and <code>made_with(omelette, cheese).</code>",
-        "<code>made_with(egg, omelette).</code> and <code>made_with(cheese, omelette).</code>",
-        "<code>meat(omelette).</code> and <code>dairy_product(egg).</code>",
-        "<code>omelette(egg, cheese)</code>"
-      ],
-      "ans": 0,
-      "exp": "Each ingredient is stored as a separate made_with fact, with the dish first and the ingredient second.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Assume the extra laasi facts are in the knowledge base. In Cambridge-style notation, what solutions satisfy <code>made_with(X, Y) AND dairy_product(Y)</code>?",
-      "opts": [
-        "<code>X=quiche, Y=cheese</code>; <code>X=laasi, Y=milk</code>; <code>X=laasi, Y=yogurt</code>",
-        "<code>X=burger, Y=beef</code>; <code>X=kofta, Y=lamb</code>",
-        "<code>X=quiche, Y=egg</code>; <code>X=quiche, Y=flour</code>",
-        "<code>X=laasi, Y=cheese</code> only"
-      ],
-      "ans": 0,
-      "exp": "AND in the question means both relationships must hold (it is written as a comma in Prolog). The matches are quiche with cheese and laasi with milk or yogurt.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Complete the rule in Cambridge-style IF notation: <code>contains_dairy(Dish) IF ...</code>",
-      "opts": [
-        "<code>made_with(Dish, Item) AND dairy_product(Item).</code>",
-        "<code>made_with(Item, Dish) AND meat(Item).</code>",
-        "<code>dairy_product(Dish) AND meat(Item).</code>",
-        "<code>made_with(Dish, Item) OR NOT dairy_product(Item).</code>"
-      ],
-      "ans": 0,
-      "exp": "A dish contains dairy when it is made with an item that is recorded as a dairy product.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "Complete the rule for dishes made with both egg and cheese: <code>cheesy_egg_dish(Dish) IF ...</code>",
-      "opts": [
-        "<code>made_with(Dish, egg) AND made_with(Dish, cheese).</code>",
-        "<code>made_with(egg, Dish) OR made_with(cheese, Dish).</code>",
-        "<code>meat(Dish) AND dairy_product(Dish).</code>",
-        "<code>made_with(Dish, egg).</code> only"
-      ],
-      "ans": 0,
-      "exp": "Both made_with conditions must be true for the same Dish, so they are joined with AND.",
-      "chapter": "declarative-programming"
-    },
-    {
-      "q": "What does the rule <code>non_meat(Dish) :- made_with(Dish, Item), \\+ meat(Item).</code> prove as written?",
-      "opts": [
-        "Dish has at least one ingredient not recorded as meat",
-        "Dish has no ingredients",
-        "Every ingredient in Dish is meat",
-        "Dish is definitely free of all meat ingredients"
-      ],
-      "ans": 0,
-      "exp": "The rule finds one made_with item for which meat(Item) cannot be proven. That does not rule out a different ingredient being meat.",
+      "exp": "The notes cover facts, rules, and queries or goals.",
       "chapter": "declarative-programming"
     }
   ],
