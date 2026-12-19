@@ -1206,12 +1206,15 @@ window.Study = (function () {
     }
 
     // =================================================================
-    // PYTHON BUILDER — guided line construction followed by a full
-    // from-memory attempt. Python indentation is intentionally compared
+    // PYTHON BUILDER — progressive cloze stages, line explanations, then
+    // a complete from-memory attempt. Python indentation is compared
     // exactly (trailing spaces and CRLF line endings are ignored).
     // Content lives in db.json -> `python`.
     // =================================================================
     var py = { idx: 0, run: null };
+    var PY_STAGES = ['Variable names', 'Operators & punctuation', 'Code tokens', 'Build lines', 'Write from memory'];
+    var PY_OPERATORS = ['>>=', '<<=', '**=', '//=', '==', '!=', '<=', '>=', '->', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '>>', '<<', '**', '//', ':=', '+', '-', '*', '/', '%', '=', '<', '>', '&', '|', '^', '~', '@'];
+    var PY_WORD_OPERATORS = ['and', 'or', 'not', 'in', 'is'];
 
     function allPython() { return Array.isArray(db.python) ? db.python : []; }
     function pyLines(snippet) { return Array.isArray(snippet.lines) ? snippet.lines : []; }
@@ -1231,12 +1234,146 @@ window.Study = (function () {
         return lines.join('\n');
     }
 
+    // Small Python-aware scanner: keeps indentation/separators and treats comments
+    // and quoted strings as a single token so names inside them are not blanked.
+    function pyReadToken(source, start) {
+        var ch = source[start];
+        var end;
+        if (ch === '#') return { text: source.slice(start), kind: 'comment' };
+        if (ch === "'" || ch === '"') {
+            var quote = ch;
+            var triple = source.slice(start, start + 3) === quote + quote + quote;
+            var delimiter = triple ? quote + quote + quote : quote;
+            end = start + delimiter.length;
+            var escaped = false;
+            while (end < source.length) {
+                if (escaped) { escaped = false; end++; continue; }
+                if (source[end] === '\\') { escaped = true; end++; continue; }
+                if (source.slice(end, end + delimiter.length) === delimiter) {
+                    end += delimiter.length;
+                    break;
+                }
+                end++;
+            }
+            return { text: source.slice(start, end), kind: 'string' };
+        }
+        if (/[A-Za-z_]/.test(ch)) {
+            end = start + 1;
+            while (end < source.length && /[A-Za-z0-9_]/.test(source[end])) end++;
+            return { text: source.slice(start, end), kind: 'name' };
+        }
+        if (/[0-9]/.test(ch)) {
+            end = start + 1;
+            while (end < source.length && /[0-9]/.test(source[end])) end++;
+            if (source[end] === '.' && /[0-9]/.test(source[end + 1] || '')) {
+                end++;
+                while (end < source.length && /[0-9]/.test(source[end])) end++;
+            }
+            return { text: source.slice(start, end), kind: 'number' };
+        }
+        for (var i = 0; i < PY_OPERATORS.length; i++) {
+            if (source.slice(start, start + PY_OPERATORS[i].length) === PY_OPERATORS[i]) {
+                return { text: PY_OPERATORS[i], kind: 'operator' };
+            }
+        }
+        if ('()[]{}.,:;'.indexOf(ch) !== -1) return { text: ch, kind: 'punct' };
+        return { text: ch, kind: 'other' };
+    }
+
+    function pyScan(line) {
+        var source = String(line == null ? '' : line);
+        var result = [];
+        var pending = '';
+        var i = 0;
+        while (i < source.length) {
+            if (/\s/.test(source[i])) { pending += source[i]; i++; continue; }
+            var next = pyReadToken(source, i);
+            result.push({ tok: next.text, kind: next.kind, sep: pending });
+            pending = '';
+            i += next.text.length;
+        }
+        return result;
+    }
+
+    function pyVariableNames(snippet) {
+        var selected = Array.isArray(snippet.variables) ? snippet.variables.filter(Boolean) : [];
+        if (selected.length) return selected;
+        var keywords = [
+            'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue',
+            'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import',
+            'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while',
+            'with', 'yield'
+        ];
+        var builtins = [
+            'abs', 'all', 'any', 'bool', 'dict', 'enumerate', 'filter', 'float', 'int', 'len', 'list',
+            'map', 'max', 'min', 'print', 'range', 'reversed', 'set', 'sorted', 'str', 'sum', 'tuple', 'zip'
+        ];
+        var inferred = [];
+        pyLines(snippet).forEach(function (line) {
+            pyScan(line.code).forEach(function (token) {
+                if (token.kind !== 'name' || keywords.indexOf(token.tok) !== -1 || builtins.indexOf(token.tok) !== -1) return;
+                if (inferred.indexOf(token.tok) === -1) inferred.push(token.tok);
+            });
+        });
+        return inferred;
+    }
+
+    function pyShouldBlank(token, snippet, stage) {
+        if (stage === 0) {
+            return token.kind === 'name' && pyVariableNames(snippet).indexOf(token.tok) !== -1;
+        }
+        if (stage === 1) {
+            return token.kind === 'operator' || token.kind === 'punct' ||
+                (token.kind === 'name' && PY_WORD_OPERATORS.indexOf(token.tok.toLowerCase()) !== -1);
+        }
+        return stage === 2;
+    }
+
+    function pyClozeLineIndices(snippet, stage) {
+        var result = [];
+        pyLines(snippet).forEach(function (line, i) {
+            if (pyScan(line.code).some(function (token) { return pyShouldBlank(token, snippet, stage); })) result.push(i);
+        });
+        return result;
+    }
+
+    function pyClozeTargets(code, snippet, stage) {
+        return pyScan(code).filter(function (token) { return pyShouldBlank(token, snippet, stage); })
+            .map(function (token) { return token.tok; });
+    }
+
+    function pyClozeHtml(code, snippet, stage, run) {
+        var blankIndex = 0;
+        var targets = [];
+        var html = pyScan(code).map(function (token) {
+            if (!pyShouldBlank(token, snippet, stage)) return esc(token.sep + token.tok);
+            var index = blankIndex++;
+            var answer = token.tok;
+            var value = run.clozeValues[index] || '';
+            var mark = run.clozeChecked === null ? '' : (run.clozeResults[index] ? ' py-cloze-good' : ' py-cloze-bad');
+            var width = Math.max(3, Math.min(24, answer.length + 1));
+            targets.push(answer);
+            return esc(token.sep) + '<input type="text" class="py-cloze-slot' + mark + '" data-cloze-index="' + index +
+                '" value="' + esc(value) + '" size="' + width + '" style="width:' + width + 'ch" ' +
+                (run.clozeChecked === true ? 'readonly ' : '') +
+                'spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Missing code token ' + (index + 1) + '">';
+        }).join('');
+        return { html: html, targets: targets };
+    }
+
     function pyStartSnippet() {
         var s = allPython()[py.idx];
         if (!s) { py.run = null; return; }
         py.run = {
             snippetId: s.id,
             stage: 0,
+            clozePos: 0,
+            clozeValues: [],
+            clozeResults: [],
+            clozeChecked: null,
+            clozeRevealed: false,
+            clozeHint: false,
+            clozeCompleted: [],
             lineIdx: 0,
             completed: [],
             lineInput: '',
@@ -1246,28 +1383,63 @@ window.Study = (function () {
             fullInput: '',
             fullChecked: null,
             fullOk: false,
-            fullRevealed: false,
             fullHint: false,
             attempts: 0
         };
     }
 
-    function pyStageBar(s, r) {
-        var labels = ['Guided lines', 'Write from memory'];
-        var dots = '';
-        for (var i = 0; i < labels.length; i++) {
-            dots += '<span class="ps-dot' + (i < r.stage ? ' done' : (i === r.stage ? ' on' : '')) + '"></span>';
+    function pyResetClozeLine(r) {
+        r.clozeValues = [];
+        r.clozeResults = [];
+        r.clozeChecked = null;
+        r.clozeRevealed = false;
+        r.clozeHint = false;
+    }
+
+    function pyResetClozeStage(r) {
+        r.clozePos = 0;
+        r.clozeCompleted = [];
+        pyResetClozeLine(r);
+    }
+
+    function pySkipEmptyClozeStages(s, r) {
+        while (r.stage < 3 && pyClozeLineIndices(s, r.stage).length === 0) {
+            r.stage++;
+            pyResetClozeStage(r);
         }
-        var extra = r.stage === 0
-            ? 'Line ' + Math.min(r.lineIdx + 1, pyLines(s).length) + ' of ' + pyLines(s).length
-            : (r.stage === 1 ? pyLines(s).length + ' lines' : 'Complete');
+    }
+
+    function pyStageBar(s, r) {
+        var activeStage = Math.min(r.stage, PY_STAGES.length - 1);
+        var dots = '';
+        for (var i = 0; i < PY_STAGES.length; i++) {
+            dots += '<span class="ps-dot' + (i < r.stage ? ' done' : (i === activeStage ? ' on' : '')) + '"></span>';
+        }
+        var extra;
+        if (r.stage < 3) {
+            var clozeLines = pyClozeLineIndices(s, r.stage);
+            var currentLine = clozeLines[Math.min(r.clozePos, clozeLines.length - 1)];
+            extra = 'Line ' + (currentLine === undefined ? 0 : currentLine + 1) + ' · ' +
+                Math.min(r.clozePos + 1, clozeLines.length) + ' of ' + clozeLines.length;
+        } else if (r.stage === 3) {
+            extra = 'Line ' + Math.min(r.lineIdx + 1, pyLines(s).length) + ' of ' + pyLines(s).length;
+        } else if (r.stage === 4) {
+            extra = pyLines(s).length + ' lines';
+        } else {
+            extra = 'Complete';
+        }
         return '<div class="ps-stagebar"><span class="ps-phase">' +
-            esc(r.stage === 2 ? 'Complete' : labels[r.stage]) + '</span>' +
+            esc(r.stage >= PY_STAGES.length ? 'Complete' : PY_STAGES[r.stage]) + '</span>' +
             '<span class="ps-dots">' + dots + '</span><span class="ps-count">' + esc(extra) + '</span></div>';
     }
 
     function pyTaskHtml(s) {
         return '<div class="ps-task"><strong>Task:</strong> ' + safeHtml(s.task || '') + '</div>';
+    }
+
+    function pyLineExplanationHtml(line) {
+        var explanation = line.explanation || 'This line carries out the step described in the prompt.';
+        return '<div class="py-explanation"><strong>What this line does:</strong> ' + safeHtml(explanation) + '</div>';
     }
 
     function pyCodeHtml(lines) {
@@ -1297,11 +1469,72 @@ window.Study = (function () {
         return '<div class="ps-diff">' + rows.join('') + '</div>';
     }
 
-    function pyRenderGuided(s, r) {
+    function pyRenderCloze(s, r) {
+        var lines = pyLines(s);
+        var clozeLines = pyClozeLineIndices(s, r.stage);
+        var lineIndex = clozeLines[r.clozePos];
+        if (lineIndex === undefined) {
+            r.stage++;
+            pyResetClozeStage(r);
+            pySkipEmptyClozeStages(s, r);
+            return pyRenderStageContent(s, r);
+        }
+
+        var line = lines[lineIndex];
+        var cloze = pyClozeHtml(line.code, s, r.stage, r);
+        var feedback = '';
+        if (r.clozeChecked === true) {
+            feedback = '<div class="ps-feedback ok">' + ICONS.check +
+                (r.clozeRevealed ? ' Answers shown. Read the explanation, then continue.' : ' All missing tokens are correct.') + '</div>';
+        } else if (r.clozeChecked === false) {
+            feedback = '<div class="ps-feedback bad">' + ICONS.cross +
+                ' Some tokens are not quite right. Check the highlighted blanks and try again.</div>';
+        }
+        if (r.clozeHint) {
+            var hint = line.hint || (r.stage === 0
+                ? 'Think about the names of the values this line reads or updates.'
+                : (r.stage === 1
+                    ? 'Look for the assignment, comparison, arithmetic signs and punctuation that express this step.'
+                    : 'Use the line explanation and the tokens you practised in the earlier steps.'));
+            feedback += '<div class="ps-hint">' + safeHtml(hint) + '</div>';
+        }
+
+        var controls = '';
+        if (r.clozeChecked === true) {
+            var nextLabel = r.clozePos + 1 < clozeLines.length
+                ? 'Next prompt '
+                : (r.stage === 2 ? 'Continue to Build lines ' : 'Continue to ' + PY_STAGES[r.stage + 1] + ' ');
+            controls += '<button type="button" class="study-btn primary" id="py-next-cloze">' +
+                nextLabel + ICONS.arrowRight + '</button>';
+        } else {
+            controls += '<button type="button" class="study-btn primary" id="py-check-cloze">' + ICONS.check + ' Check tokens</button>';
+            controls += '<button type="button" class="study-btn" id="py-clear-cloze">Clear</button>';
+            controls += '<button type="button" class="study-btn" id="py-show-cloze">' + ICONS.bulb + ' Show answers</button>';
+            controls += '<button type="button" class="study-btn" id="py-cloze-hint">' + ICONS.bulb + ' Hint</button>';
+        }
+        controls += '<button type="button" class="study-btn" id="py-to-lines">Skip to Build lines ' + ICONS.arrowRight + '</button>';
+        controls += '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>';
+        controls += '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
+
+        var stagePrompt = r.stage === 0
+            ? 'Fill in the variable names used by this line.'
+            : (r.stage === 1
+                ? 'Fill in the operators and punctuation. Arithmetic signs such as + and - are part of the code.'
+                : 'Use the clue to fill every remaining code token and rebuild the line.');
+        return pyStageBar(s, r) + pyTaskHtml(s) + pyCodeHtml(r.clozeCompleted) +
+            '<div class="ps-qline"><strong>Line ' + (lineIndex + 1) + ' of ' + lines.length + ': </strong>' +
+                safeHtml(line.q || 'Rebuild this Python line.') + '</div>' +
+            pyLineExplanationHtml(line) +
+            '<p class="ps-prompt py-stage-prompt">' + ICONS.pencil + ' ' + safeHtml(stagePrompt) + '</p>' +
+            '<pre class="ps-code py-cloze-code"><code>' + cloze.html + '</code></pre>' +
+            feedback + '<div class="quiz-actions">' + controls + '</div>';
+    }
+
+    function pyRenderLineBuilder(s, r) {
         var lines = pyLines(s);
         var line = lines[r.lineIdx];
         if (!line) {
-            r.stage = 1;
+            r.stage = 4;
             r.fullInput = '';
             r.fullChecked = null;
             return pyRenderFull(s, r);
@@ -1310,14 +1543,14 @@ window.Study = (function () {
         var feedback = '';
         if (r.lineChecked === true) {
             feedback = '<div class="ps-feedback ok">' + ICONS.check +
-                (r.lineRevealed ? ' Answer shown. Try to write it from memory in the next stage.' : ' Correct line.') + '</div>';
+                (r.lineRevealed ? ' Answer shown. Try to write the complete program from memory next.' : ' Correct line.') + '</div>';
         } else if (r.lineChecked === false) {
             feedback = '<div class="ps-feedback bad">' + ICONS.cross +
-                ' Not quite. Check the spelling, punctuation and leading indentation.</div>';
+                ' Not quite. Check spelling, punctuation and leading indentation.</div>';
         }
         if (r.lineHint) {
-            feedback += '<div class="ps-hint">' + safeHtml(line.hint || s.hint ||
-                'Keep Python indentation exactly as shown in the surrounding code.') + '</div>';
+            feedback += '<div class="ps-hint">' + safeHtml(line.hint ||
+                'Use the task and explanation, and keep Python indentation exactly as shown in the surrounding code.') + '</div>';
         }
 
         var controls = '';
@@ -1331,17 +1564,27 @@ window.Study = (function () {
             controls += '<button type="button" class="study-btn" id="py-line-hint">' + ICONS.bulb + ' Hint</button>';
         }
         controls += '<button type="button" class="study-btn" id="py-to-full">Skip to full program ' + ICONS.arrowRight + '</button>';
+        controls += '<button type="button" class="study-btn" id="py-to-cloze">' + ICONS.arrowLeft + ' Staged prompts</button>';
         controls += '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>';
         controls += '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
 
         return pyStageBar(s, r) + pyTaskHtml(s) + pyCodeHtml(r.completed) +
             '<div class="ps-qline"><strong>Line ' + (r.lineIdx + 1) + ' of ' + lines.length + ': </strong>' +
                 safeHtml(line.q || 'Write the next line of the Python solution.') + '</div>' +
-            '<label class="py-prompt-label" for="py-line-input">Enter the code line, including its leading spaces:</label>' +
+            pyLineExplanationHtml(line) +
+            '<label class="py-prompt-label" for="py-line-input">Now write the whole line, including its leading spaces:</label>' +
             '<textarea id="py-line-input" class="ps-input py-input' + (r.lineChecked === false ? ' ps-bad' : '') +
                 (r.lineChecked === true ? ' ps-good' : '') + '" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" ' +
+                (r.lineChecked === true ? 'readonly ' : '') +
                 'aria-label="' + esc(line.q || 'Python code line') + '">' + esc(r.lineInput) + '</textarea>' +
             feedback + '<div class="quiz-actions">' + controls + '</div>';
+    }
+
+    function pyRenderStageContent(s, r) {
+        if (r.stage < 3) return pyRenderCloze(s, r);
+        if (r.stage === 3) return pyRenderLineBuilder(s, r);
+        if (r.stage === 4) return pyRenderFull(s, r);
+        return pyRenderComplete(s, r);
     }
 
     function pyRenderFull(s, r) {
@@ -1360,7 +1603,8 @@ window.Study = (function () {
             '<button type="button" class="study-btn" id="py-clear-full">Clear</button>' +
             '<button type="button" class="study-btn" id="py-show-full">' + ICONS.bulb + ' Show solution</button>' +
             '<button type="button" class="study-btn" id="py-full-hint">' + ICONS.bulb + ' Hint</button>' +
-            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Guided lines</button>' +
+            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Build lines</button>' +
+            '<button type="button" class="study-btn" id="py-to-cloze">' + ICONS.arrowLeft + ' Staged prompts</button>' +
             '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>' +
             '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
 
@@ -1374,18 +1618,28 @@ window.Study = (function () {
             feedback + '<div class="quiz-actions">' + controls + '</div>';
     }
 
+    function pyExplanationListHtml(s) {
+        var items = pyLines(s).map(function (line) {
+            var explanation = line.explanation || line.q || 'This line is part of the solution.';
+            return '<li><code>' + esc(line.code || '') + '</code><span>' + safeHtml(explanation) + '</span></li>';
+        }).join('');
+        return '<details class="py-explanation-list"><summary>Review what each line does</summary><ol>' + items + '</ol></details>';
+    }
+
     function pyRenderComplete(s, r) {
         var heading = r.fullOk ? 'Program written correctly!' : 'Solution revealed';
         var message = r.fullOk
             ? 'Great work — your answer matches the complete Python implementation.'
-            : 'Review the solution, then try writing it from memory.';
+            : 'Review the solution and line-by-line explanations, then try writing it from memory.';
         var buttons = '<button type="button" class="study-btn primary" id="py-try-full">' + ICONS.pencil + ' Write from memory</button>' +
-            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Guided lines</button>' +
+            '<button type="button" class="study-btn" id="py-to-guided">' + ICONS.arrowLeft + ' Build lines</button>' +
+            '<button type="button" class="study-btn" id="py-to-cloze">' + ICONS.arrowLeft + ' Staged prompts</button>' +
             '<button type="button" class="study-btn" id="py-restart">' + ICONS.retry + ' Start over</button>' +
             '<button type="button" class="study-btn" id="py-next-snippet">Next snippet ' + ICONS.arrowRight + '</button>';
         return pyStageBar(s, r) + pyTaskHtml(s) +
             '<div class="ps-done"><h3>' + esc(heading) + '</h3><p>' + esc(message) + '</p>' +
                 '<pre class="ps-code"><code>' + esc(pySolution(s)) + '</code></pre>' +
+                pyExplanationListHtml(s) +
                 '<div class="quiz-actions">' + buttons + '</div></div>';
     }
 
@@ -1396,9 +1650,8 @@ window.Study = (function () {
         if (!s) return;
         if (!py.run || py.run.snippetId !== s.id) pyStartSnippet();
         var r = py.run;
-        if (r.stage === 0) holder.innerHTML = pyRenderGuided(s, r);
-        else if (r.stage === 1) holder.innerHTML = pyRenderFull(s, r);
-        else holder.innerHTML = pyRenderComplete(s, r);
+        if (r.stage < 3) pySkipEmptyClozeStages(s, r);
+        holder.innerHTML = pyRenderStageContent(s, r);
         pyWire(s, r);
     }
 
@@ -1449,10 +1702,73 @@ window.Study = (function () {
             if (el) el.addEventListener('click', fn);
         };
 
+        var clozeInputs = holder.querySelectorAll('.py-cloze-slot');
+        Array.prototype.forEach.call(clozeInputs, function (input) {
+            input.addEventListener('input', function () {
+                r.clozeValues[parseInt(input.getAttribute('data-cloze-index'), 10)] = input.value;
+            });
+        });
         var lineInput = document.getElementById('py-line-input');
         if (lineInput) lineInput.addEventListener('input', function () { r.lineInput = lineInput.value; });
         var fullInput = document.getElementById('py-full-input');
         if (fullInput) fullInput.addEventListener('input', function () { r.fullInput = fullInput.value; });
+
+        on('py-check-cloze', function () {
+            var lineIndex = pyClozeLineIndices(s, r.stage)[r.clozePos];
+            if (lineIndex === undefined) return;
+            Array.prototype.forEach.call(holder.querySelectorAll('.py-cloze-slot'), function (input) {
+                r.clozeValues[parseInt(input.getAttribute('data-cloze-index'), 10)] = input.value;
+            });
+            var targets = pyClozeTargets(pyLines(s)[lineIndex].code, s, r.stage);
+            r.clozeResults = targets.map(function (answer, i) {
+                return String(r.clozeValues[i] == null ? '' : r.clozeValues[i]).trim() === answer;
+            });
+            r.clozeChecked = r.clozeResults.length > 0 && r.clozeResults.every(function (correct) { return correct; });
+            r.clozeRevealed = false;
+            r.attempts++;
+            pyRenderStage();
+        });
+        on('py-next-cloze', function () {
+            if (r.clozeChecked !== true) return;
+            var clozeLines = pyClozeLineIndices(s, r.stage);
+            var lineIndex = clozeLines[r.clozePos];
+            if (lineIndex === undefined) return;
+            r.clozeCompleted.push(String(pyLines(s)[lineIndex].code || ''));
+            if (r.clozePos + 1 < clozeLines.length) {
+                r.clozePos++;
+                pyResetClozeLine(r);
+            } else {
+                r.stage++;
+                pyResetClozeStage(r);
+                pySkipEmptyClozeStages(s, r);
+            }
+            pyRenderStage();
+        });
+        on('py-clear-cloze', function () {
+            pyResetClozeLine(r);
+            pyRenderStage();
+        });
+        on('py-show-cloze', function () {
+            var lineIndex = pyClozeLineIndices(s, r.stage)[r.clozePos];
+            if (lineIndex === undefined) return;
+            r.clozeValues = pyClozeTargets(pyLines(s)[lineIndex].code, s, r.stage);
+            r.clozeResults = r.clozeValues.map(function () { return true; });
+            r.clozeChecked = true;
+            r.clozeRevealed = true;
+            r.attempts++;
+            pyRenderStage();
+        });
+        on('py-cloze-hint', function () { r.clozeHint = !r.clozeHint; pyRenderStage(); });
+        on('py-to-lines', function () {
+            r.stage = 3;
+            r.lineIdx = 0;
+            r.completed = [];
+            r.lineInput = '';
+            r.lineChecked = null;
+            r.lineRevealed = false;
+            r.lineHint = false;
+            pyRenderStage();
+        });
 
         on('py-check-line', function () {
             var current = pyLines(s)[r.lineIdx];
@@ -1464,15 +1780,16 @@ window.Study = (function () {
             pyRenderStage();
         });
         on('py-next-line', function () {
-            if (r.lineChecked !== true) return;
-            r.completed.push(String(pyLines(s)[r.lineIdx].code || ''));
+            var current = pyLines(s)[r.lineIdx];
+            if (r.lineChecked !== true || pyNormalizeLine(r.lineInput) !== pyNormalizeLine(current.code)) return;
+            r.completed.push(String(current.code || ''));
             r.lineIdx++;
             r.lineInput = '';
             r.lineChecked = null;
             r.lineRevealed = false;
             r.lineHint = false;
             if (r.lineIdx >= pyLines(s).length) {
-                r.stage = 1;
+                r.stage = 4;
                 r.fullInput = '';
                 r.fullChecked = null;
                 r.fullHint = false;
@@ -1495,7 +1812,7 @@ window.Study = (function () {
         });
         on('py-line-hint', function () { r.lineHint = !r.lineHint; pyRenderStage(); });
         on('py-to-full', function () {
-            r.stage = 1;
+            r.stage = 4;
             r.fullInput = '';
             r.fullChecked = null;
             r.fullHint = false;
@@ -1507,7 +1824,7 @@ window.Study = (function () {
             r.fullChecked = true;
             r.fullOk = pyNormalizeCode(r.fullInput) === pyNormalizeCode(pySolution(s));
             r.attempts++;
-            if (r.fullOk) r.stage = 2;
+            if (r.fullOk) r.stage = 5;
             pyRenderStage();
         });
         on('py-clear-full', function () {
@@ -1520,13 +1837,12 @@ window.Study = (function () {
             r.fullInput = pySolution(s);
             r.fullChecked = true;
             r.fullOk = false;
-            r.fullRevealed = true;
-            r.stage = 2;
+            r.stage = 5;
             pyRenderStage();
         });
         on('py-full-hint', function () { r.fullHint = !r.fullHint; pyRenderStage(); });
         on('py-to-guided', function () {
-            r.stage = 0;
+            r.stage = 3;
             r.lineIdx = 0;
             r.completed = [];
             r.lineInput = '';
@@ -1535,12 +1851,26 @@ window.Study = (function () {
             r.lineHint = false;
             pyRenderStage();
         });
-        on('py-try-full', function () {
-            r.stage = 1;
+        on('py-to-cloze', function () {
+            r.stage = 0;
+            pyResetClozeStage(r);
+            r.lineIdx = 0;
+            r.completed = [];
+            r.lineInput = '';
+            r.lineChecked = null;
+            r.lineRevealed = false;
+            r.lineHint = false;
             r.fullInput = '';
             r.fullChecked = null;
             r.fullOk = false;
-            r.fullRevealed = false;
+            r.fullHint = false;
+            pyRenderStage();
+        });
+        on('py-try-full', function () {
+            r.stage = 4;
+            r.fullInput = '';
+            r.fullChecked = null;
+            r.fullOk = false;
             r.fullHint = false;
             pyRenderStage();
         });
@@ -1548,12 +1878,16 @@ window.Study = (function () {
         on('py-next-snippet', pyNextSnippet);
 
         holder.onkeydown = function (e) {
-            if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
-            if (e.target && e.target.id === 'py-line-input') {
+            if (e.key !== 'Enter') return;
+            if (e.target && e.target.classList && e.target.classList.contains('py-cloze-slot')) {
+                e.preventDefault();
+                var checkCloze = document.getElementById('py-check-cloze');
+                if (checkCloze) checkCloze.click();
+            } else if (e.target && e.target.id === 'py-line-input' && (e.ctrlKey || e.metaKey)) {
                 e.preventDefault();
                 var checkLine = document.getElementById('py-check-line');
                 if (checkLine) checkLine.click();
-            } else if (e.target && e.target.id === 'py-full-input') {
+            } else if (e.target && e.target.id === 'py-full-input' && (e.ctrlKey || e.metaKey)) {
                 e.preventDefault();
                 var checkFull = document.getElementById('py-check-full');
                 if (checkFull) checkFull.click();
@@ -1572,7 +1906,7 @@ window.Study = (function () {
         meta.className = 'chapter-meta';
         var sub = document.createElement('p');
         sub.className = 'chapter-subtitle';
-        sub.textContent = 'Build a program one line at a time, then write the complete solution from memory. Python indentation is checked.';
+        sub.textContent = 'Start with variable names, reveal fewer code tokens each step, then build each line and write the complete solution from memory. Python indentation is checked.';
         meta.appendChild(sub);
         sec.appendChild(meta);
 

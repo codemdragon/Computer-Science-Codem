@@ -1318,6 +1318,49 @@
             tab-size: 4;
             resize: vertical;
         }
+        .py-cloze-code { tab-size: 4; }
+        .py-cloze-slot {
+            display: inline-block;
+            min-width: 3ch;
+            max-width: 24ch;
+            height: 1.55em;
+            vertical-align: baseline;
+            padding: 0 2px;
+            border: 1px solid var(--accent-blue-bright);
+            border-bottom: 2px dashed var(--accent-blue-bright);
+            border-radius: 3px 3px 0 0;
+            background: rgba(0, 128, 255, 0.1);
+            color: white;
+            font: inherit;
+            text-align: center;
+        }
+        .py-cloze-slot:focus { outline: 1px solid var(--accent-blue-bright); }
+        .py-cloze-slot.py-cloze-good { border-color: #26de81; background: rgba(38, 222, 129, 0.12); }
+        .py-cloze-slot.py-cloze-bad { border-color: #e55039; background: rgba(229, 80, 57, 0.12); }
+        .py-explanation {
+            margin: 0.45rem 0 0.65rem;
+            padding: 0.55rem 0.75rem;
+            border-left: 3px solid var(--accent-blue-bright);
+            border-radius: 3px;
+            background: rgba(0, 102, 204, 0.08);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+        .py-explanation strong { color: var(--accent-blue-bright); }
+        .py-stage-prompt { margin: 0.65rem 0 0.25rem; }
+        .py-explanation-list {
+            margin: 0.8rem 0;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            text-align: left;
+        }
+        .py-explanation-list summary { color: var(--accent-blue-bright); cursor: pointer; font-weight: 700; }
+        .py-explanation-list ol { padding: 0.55rem 0 0 1.25rem; }
+        .py-explanation-list li { margin: 0.55rem 0; padding-left: 0.2rem; color: var(--text-muted); font-size: 0.82rem; }
+        .py-explanation-list li code { display: block; color: var(--text-main); font-family: var(--code-font); overflow-wrap: anywhere; }
+        .py-explanation-list li span { display: block; margin-top: 0.12rem; }
         .py-full-input { min-height: 19rem; }
         .py-code-empty {
             color: var(--text-muted);

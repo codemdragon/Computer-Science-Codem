@@ -950,6 +950,151 @@
       ]
     },
     {
+      "id": "declarative-programming",
+      "title": "Declarative Programming",
+      "subtitle": "A logic-based programming paradigm using facts, rules and queries in Prolog.",
+      "blocks": [
+        {
+          "type": "h2",
+          "text": "Overview"
+        },
+        {
+          "type": "p",
+          "text": "<strong>Declarative programming</strong> describes what must be true about a problem rather than listing every step for how to solve it. Prolog is a language used for declarative logic programming."
+        },
+        {
+          "type": "list",
+          "style": "ul",
+          "items": [
+            "<strong>Paradigm:</strong> Logic-based — state what the problem is, not how to solve it.",
+            "<strong>Language:</strong> Prolog.",
+            "<strong>Three parts:</strong> Facts (knowledge base), rules, and queries or goals."
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "1. Facts and the Knowledge Base"
+        },
+        {
+          "type": "p",
+          "text": "<strong>Facts</strong> are statements recorded as unconditionally true. A collection of facts is the knowledge base; rules can use those facts to derive more relationships."
+        },
+        {
+          "type": "list",
+          "style": "ul",
+          "items": [
+            "Write predicate and atom names in <strong>lowercase</strong>.",
+            "End each fact with a full stop (<code>.</code>).",
+            "Use underscores instead of spaces, for example <code>dairy_product</code>.",
+            "Values in parentheses are lowercase atoms unless they are variables."
+          ]
+        },
+        {
+          "type": "code",
+          "text": "dairy_product(cheese).\nmeat(beef).\nmeat(chicken).\nmeat(lamb).\nmade_with(burger, beef).\nmade_with(kofta, lamb).\nmade_with(quiche, cheese).\nmade_with(quiche, egg).\nmade_with(quiche, flour)."
+        },
+        {
+          "type": "h3",
+          "text": "Adding facts"
+        },
+        {
+          "type": "p",
+          "text": "New facts extend the knowledge base. These additional clauses record that laasi is made with two dairy products:"
+        },
+        {
+          "type": "code",
+          "text": "dairy_product(milk).\ndairy_product(yogurt).\nmade_with(laasi, milk).\nmade_with(laasi, yogurt)."
+        },
+        {
+          "type": "h2",
+          "text": "2. Rules"
+        },
+        {
+          "type": "p",
+          "text": "A <strong>rule</strong> describes a relationship that can be inferred when its conditions are satisfied. In Cambridge-style notation, rules use <code>IF</code>, <code>AND</code>, <code>OR</code> and <code>NOT</code>; Prolog uses the operators below."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Logic",
+            "Cambridge-style notation",
+            "Prolog"
+          ],
+          "rows": [
+            [
+              "If / implies",
+              "IF",
+              ":-"
+            ],
+            [
+              "AND",
+              "AND",
+              ","
+            ],
+            [
+              "OR",
+              "OR",
+              "; (sometimes shown as | in course notes)"
+            ],
+            [
+              "NOT",
+              "NOT",
+              "\\+"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": "<strong>Variables</strong> start with a capital letter (for example, <code>Dish</code> or <code>Item</code>) or are written as <code>_</code>. A lowercase name such as <code>beef</code> is an atom; <code>Beef</code> is a variable."
+        },
+        {
+          "type": "h3",
+          "text": "Example rules in Prolog"
+        },
+        {
+          "type": "code",
+          "text": "meat_dish(Dish) :- made_with(Dish, Item), meat(Item).\ndairy_dish(Dish) :- made_with(Dish, Item), dairy_product(Item).\nnon_meat(Dish) :- made_with(Dish, Item), \\+ meat(Item)."
+        },
+        {
+          "type": "note",
+          "text": "The <code>non_meat</code> example succeeds when it finds an ingredient that is not recorded as meat. That alone does not prove a dish contains no meat ingredients."
+        },
+        {
+          "type": "p",
+          "text": "The same meat-dish rule can be written in Cambridge-style <code>IF</code> notation as:"
+        },
+        {
+          "type": "code",
+          "text": "meat_dish(Dish)\n    IF made_with(Dish, Item) AND meat(Item)."
+        },
+        {
+          "type": "h2",
+          "text": "3. Queries and Goals"
+        },
+        {
+          "type": "p",
+          "text": "A <strong>query</strong> (or goal) asks the knowledge base a question. It does not contain <code>IF</code>. Prolog tries to match the query against facts and rules, returning <code>true</code>, <code>false</code>, or values for variables that match."
+        },
+        {
+          "type": "list",
+          "style": "ul",
+          "items": [
+            "A query with no matching fact or rule returns <code>false</code>.",
+            "A query containing a variable can return one or more matching values.",
+            "In an interactive Prolog prompt, a query is commonly entered after <code>?-</code> and ends with a full stop."
+          ]
+        },
+        {
+          "type": "code",
+          "text": "?- meat(beef).\ntrue.\n\n?- meat(cheese).\nfalse.\n\n?- made_with(quiche, Item).\nItem = cheese ;\nItem = egg ;\nItem = flour.\n\n?- made_with(Dish, beef).\nDish = burger.\n\n?- made_with(X, Y), dairy_product(Y).\nX = quiche, Y = cheese ;\nX = laasi, Y = milk ;\nX = laasi, Y = yogurt."
+        },
+        {
+          "type": "note",
+          "text": "The query results depend on the facts and rules in the knowledge base. Here, the final query uses both the original food facts and the additional laasi facts above."
+        }
+      ]
+    },
+    {
       "id": "searching-algorithms",
       "title": "Searching Algorithms",
       "blocks": [
@@ -1905,6 +2050,395 @@
           "a": "Software does not provide datatype, \nReduces Code Complexity"
         }
       ]
+    },
+    {
+      "id": "fc-declarative-paradigm",
+      "term": "Declarative Programming",
+      "definition": "A logic-based paradigm that states what should be true, rather than describing every step to solve the problem.",
+      "points": [
+        "Prolog is a declarative logic programming language",
+        "The core parts are facts, rules, and queries (goals)"
+      ],
+      "example": "Describe that a dish is meat-based when one of its ingredients is recorded as meat.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does declarative programming describe?",
+          "a": "What should be true, rather than every step to solve it"
+        },
+        {
+          "q": "Name the three main parts of the Prolog topic.",
+          "a": "Facts, rules, and queries (goals)"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-fact",
+      "term": "Prolog Fact",
+      "definition": "An unconditionally true statement stored in the knowledge base.",
+      "points": [
+        "Use lowercase predicate and atom names",
+        "End the fact with a full stop",
+        "Use underscores instead of spaces in names"
+      ],
+      "example": "<code>dairy_product(cheese).</code>",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does a Prolog fact record?",
+          "a": "A statement treated as unconditionally true"
+        },
+        {
+          "q": "How does a Prolog fact end?",
+          "a": "With a full stop"
+        },
+        {
+          "q": "How can a Prolog name contain multiple words?",
+          "a": "Use an underscore, for example dairy_product"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-knowledge-base",
+      "term": "Knowledge Base",
+      "definition": "The stored facts and rules that Prolog uses to answer queries.",
+      "points": [
+        "Facts record known information",
+        "Rules describe relationships that can be inferred"
+      ],
+      "example": "<code>meat(beef).</code> is one fact in the food knowledge base.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does a Prolog query use to find an answer?",
+          "a": "The facts and rules in the knowledge base"
+        },
+        {
+          "q": "What two kinds of clauses make up the stored knowledge?",
+          "a": "Facts and rules"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-rule",
+      "term": "Prolog Rule",
+      "definition": "A clause that states a relationship is true when its conditions can be satisfied.",
+      "points": [
+        "The rule head comes before <code>:-</code>",
+        "The body after <code>:-</code> contains conditions",
+        "A comma means all joined conditions must hold"
+      ],
+      "example": "<code>meat_dish(Dish) :- made_with(Dish, Item), meat(Item).</code>",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "Which operator introduces the conditions of a Prolog rule?",
+          "a": "<code>:-</code>"
+        },
+        {
+          "q": "How is AND written in Prolog?",
+          "a": "With a comma"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-variables-and-atoms",
+      "term": "Prolog Variables and Atoms",
+      "definition": "A variable starts with a capital letter or underscore; an atom is written in lowercase.",
+      "points": [
+        "<code>Item</code> is a variable",
+        "<code>_</code> is an anonymous variable",
+        "<code>beef</code> is an atom"
+      ],
+      "example": "<code>meat(Beef)</code> contains a variable; <code>meat(beef)</code> contains the atom beef.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "Why is <code>Dish</code> a Prolog variable?",
+          "a": "It starts with a capital letter"
+        },
+        {
+          "q": "In <code>meat(beef)</code>, what is beef?",
+          "a": "A lowercase atom"
+        },
+        {
+          "q": "What does a standalone <code>_</code> represent?",
+          "a": "An anonymous variable"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-logic-operators",
+      "term": "Prolog Logic Operators",
+      "definition": "Prolog uses operators to express implication, conjunction, disjunction, and negation in rules.",
+      "points": [
+        "IF / implies: <code>:-</code>",
+        "AND: <code>,</code>; OR: <code>;</code>",
+        "NOT: <code>\\+</code>"
+      ],
+      "example": "<code>made_with(Dish, Item), dairy_product(Item)</code> means both conditions must succeed.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What Prolog symbol normally means OR?",
+          "a": "<code>;</code>"
+        },
+        {
+          "q": "What Prolog operator represents NOT in the examples?",
+          "a": "<code>\\+</code>"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-query-goal",
+      "term": "Prolog Query (Goal)",
+      "definition": "A question asked of the knowledge base; it attempts to match facts or prove a rule.",
+      "points": [
+        "A query does not contain IF",
+        "It can return true, false, or variable bindings",
+        "An interactive query commonly follows <code>?-</code> and ends with a full stop"
+      ],
+      "example": "<code>?- meat(chicken).</code> returns <code>true</code> when that fact is present.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "Does a query contain IF?",
+          "a": "No"
+        },
+        {
+          "q": "What can a successful variable query return?",
+          "a": "One or more variable bindings"
+        }
+      ]
+    },
+    {
+      "id": "fc-prolog-query-bindings",
+      "term": "Query Variable Bindings",
+      "definition": "An unbound variable in a query can match values from facts and rules.",
+      "points": [
+        "A query can have multiple solutions",
+        "Prolog reports the values that make the goal true"
+      ],
+      "example": "<code>made_with(quiche, Item)</code> matches cheese, egg, and flour.",
+      "chapter": "declarative-programming",
+      "questions": [
+        {
+          "q": "What does <code>made_with(Dish, beef)</code> bind Dish to?",
+          "a": "burger"
+        },
+        {
+          "q": "What ingredients match <code>made_with(quiche, Item)</code>?",
+          "a": "cheese, egg, and flour"
+        }
+      ]
+    },
+    {
+      "id": "fc-searching-algorithm",
+      "term": "Searching Algorithm",
+      "definition": "An algorithm that looks for a required value in a collection of data.",
+      "points": [
+        "Binary search repeatedly rejects half the remaining range",
+        "Linear search checks items one by one"
+      ],
+      "example": "The chapter compares binary search and linear search.",
+      "chapter": "searching-algorithms",
+      "questions": [
+        {
+          "q": "Which two search algorithms are covered?",
+          "a": "Binary search and linear search"
+        },
+        {
+          "q": "Which search checks items one at a time?",
+          "a": "Linear search"
+        }
+      ]
+    },
+    {
+      "id": "fc-binary-search",
+      "term": "Binary Search",
+      "definition": "Searches an ordered list by checking the middle item and discarding the half that cannot contain the target.",
+      "points": [
+        "The list must already be sorted",
+        "Recalculate the middle of the remaining range",
+        "Return <code>-1</code> if the range becomes empty"
+      ],
+      "example": "If the target is greater than the middle value, continue in the right half.",
+      "chapter": "searching-algorithms",
+      "questions": [
+        {
+          "q": "What must be true before binary search is used?",
+          "a": "The list is in order"
+        },
+        {
+          "q": "What does binary search discard after comparing the middle item?",
+          "a": "The half that cannot contain the target"
+        },
+        {
+          "q": "What result represents “not found” in the example code?",
+          "a": "<code>-1</code>"
+        }
+      ]
+    },
+    {
+      "id": "fc-binary-search-bounds",
+      "term": "Binary Search Bounds",
+      "definition": "The lower and upper bounds mark the current inclusive range of possible target positions.",
+      "points": [
+        "Start at the first and last valid indices",
+        "Set Middle using integer division",
+        "After checking Middle, move a bound past it"
+      ],
+      "example": "For a Python list, <code>Upper_Bound = len(arr) - 1</code>.",
+      "chapter": "searching-algorithms",
+      "questions": [
+        {
+          "q": "What do Lower_Bound and Upper_Bound represent?",
+          "a": "The current search range"
+        },
+        {
+          "q": "Why is Middle calculated with integer division in Python?",
+          "a": "To get an integer list index"
+        },
+        {
+          "q": "When moving right, what is the new lower bound?",
+          "a": "<code>Middle + 1</code>"
+        }
+      ]
+    },
+    {
+      "id": "fc-linear-search",
+      "term": "Linear Search",
+      "definition": "Checks each item from the start of a list to the end until the target is found or all items have been checked.",
+      "points": [
+        "No sorting requirement is stated for this method",
+        "Stop when a match is found",
+        "Return <code>-1</code> when no item matches"
+      ],
+      "example": "Compare the current item with the target on each loop iteration.",
+      "chapter": "searching-algorithms",
+      "questions": [
+        {
+          "q": "In what order does linear search check items?",
+          "a": "From the start to the end, one by one"
+        },
+        {
+          "q": "When does linear search return the not-found result?",
+          "a": "After every item has been checked with no match"
+        }
+      ]
+    },
+    {
+      "id": "fc-sorting-algorithm",
+      "term": "Sorting Algorithm",
+      "definition": "Arranges data into alphabetical or numerical order.",
+      "points": [
+        "Bubble sort compares adjacent items",
+        "Insertion sort places each new item into its correct position"
+      ],
+      "example": "Both sorting methods are shown with Python and pseudocode in the chapter.",
+      "chapter": "sorting-algorithms",
+      "questions": [
+        {
+          "q": "What is the goal of a sorting algorithm?",
+          "a": "Arrange data into alphabetical or numerical order"
+        },
+        {
+          "q": "Which two sorting methods are covered?",
+          "a": "Bubble sort and insertion sort"
+        }
+      ]
+    },
+    {
+      "id": "fc-bubble-sort",
+      "term": "Bubble Sort",
+      "definition": "Sorts by comparing adjacent items and swapping them when they are in the wrong order.",
+      "points": [
+        "Move through the unsorted range pair by pair",
+        "The largest unsorted item reaches the end of each pass",
+        "Shrink the upper boundary after a pass"
+      ],
+      "example": "If <code>myList[index] > myList[index + 1]</code>, swap the two values.",
+      "chapter": "sorting-algorithms",
+      "questions": [
+        {
+          "q": "What does bubble sort compare?",
+          "a": "Adjacent items"
+        },
+        {
+          "q": "Which item reaches the end of the unsorted range after a pass?",
+          "a": "The largest item in that range"
+        },
+        {
+          "q": "What happens to the upper boundary after a pass?",
+          "a": "It decreases by one"
+        }
+      ]
+    },
+    {
+      "id": "fc-bubble-sort-swap-flag",
+      "term": "Bubble Sort Swap Flag",
+      "definition": "A Boolean flag records whether any swap occurred during the current pass.",
+      "points": [
+        "Reset <code>swap</code> to FALSE at the start of every pass",
+        "Set it to TRUE when a pair is swapped",
+        "If it stays FALSE, the list is sorted and passes can stop"
+      ],
+      "example": "Reset <code>swap</code> before the adjacent-item loop.",
+      "chapter": "sorting-algorithms",
+      "questions": [
+        {
+          "q": "When is the bubble-sort swap flag reset?",
+          "a": "At the start of each pass, before checking adjacent pairs"
+        },
+        {
+          "q": "What does a full pass with no swaps show?",
+          "a": "The list is sorted; the algorithm can stop"
+        }
+      ]
+    },
+    {
+      "id": "fc-insertion-sort",
+      "term": "Insertion Sort",
+      "definition": "Builds a sorted section by inserting each next item into its correct position.",
+      "points": [
+        "The first item is initially treated as sorted",
+        "Start with the second item (index 1 in Python)",
+        "The sorted section grows after each insertion"
+      ],
+      "example": "Like sorting a hand of cards by placing each new card among the cards already in order.",
+      "chapter": "sorting-algorithms",
+      "questions": [
+        {
+          "q": "Which part of the list is already sorted at the start of insertion sort?",
+          "a": "The first item by itself"
+        },
+        {
+          "q": "At what Python index does the insertion-sort loop start?",
+          "a": "Index 1"
+        }
+      ]
+    },
+    {
+      "id": "fc-insertion-sort-shift",
+      "term": "Insertion Sort Shifting",
+      "definition": "Move larger sorted items one place right, then insert the saved value into the gap.",
+      "points": [
+        "Save the item as <code>current_value</code>",
+        "Move <code>position</code> left while the previous item is larger",
+        "Write <code>current_value</code> at its final position"
+      ],
+      "example": "In <code>[2, 5]</code>, inserting 4 shifts 5 right, then places 4 after 2.",
+      "chapter": "sorting-algorithms",
+      "questions": [
+        {
+          "q": "Why is current_value saved before shifting?",
+          "a": "So it is not overwritten while larger values move right"
+        },
+        {
+          "q": "When does the insertion-sort shifting loop stop?",
+          "a": "At the start of the list or when the previous value is not larger"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2279,6 +2813,258 @@
       "ans": 0,
       "exp": "DEFINE MyNumbers (1, 2, 3, 4) : MySet defines MyNumbers as a MySet containing 1, 2, 3 and 4.",
       "chapter": "data-types"
+    },
+    {
+      "q": "What does declarative programming primarily describe?",
+      "opts": [
+        "What result or relationship should hold, rather than every step to compute it",
+        "The exact order of machine instructions",
+        "Only how memory is allocated",
+        "A sequence of screen layouts"
+      ],
+      "ans": 0,
+      "exp": "Declarative programming states what the problem is or what should be true; the system works out how to satisfy it.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which language is used as the declarative programming example in this topic?",
+      "opts": [
+        "Prolog",
+        "Python",
+        "HTML",
+        "Assembly"
+      ],
+      "ans": 0,
+      "exp": "Prolog is a logic-based declarative programming language.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "What are the three main parts of a Prolog knowledge-based program?",
+      "opts": [
+        "Facts, rules, and queries (goals)",
+        "Variables, loops, and arrays",
+        "Classes, methods, and objects",
+        "Input, processing, and output only"
+      ],
+      "ans": 0,
+      "exp": "Facts record information, rules describe relationships, and queries ask the knowledge base questions.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which is a correctly written Prolog fact?",
+      "opts": [
+        "<code>dairy_product(cheese).</code>",
+        "<code>Dairy_product(cheese).</code>",
+        "<code>dairy product(cheese).</code>",
+        "<code>dairy_product(Cheese)</code>"
+      ],
+      "ans": 0,
+      "exp": "Predicate and atom names are lowercase, spaces are not used inside names, and the fact ends with a full stop.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "In Prolog, what does the full stop at the end of a fact do?",
+      "opts": [
+        "Terminates the clause",
+        "Starts a variable",
+        "Means OR",
+        "Separates two arguments"
+      ],
+      "ans": 0,
+      "exp": "A full stop terminates a Prolog fact, rule, or query.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "In <code>made_with(quiche, Item)</code>, why is <code>Item</code> treated as a variable?",
+      "opts": [
+        "It begins with a capital letter",
+        "It is inside parentheses",
+        "It contains an underscore",
+        "It ends with a full stop"
+      ],
+      "ans": 0,
+      "exp": "Prolog variables begin with a capital letter or an underscore. Lowercase names such as quiche are atoms.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "What does the fact <code>made_with(quiche, egg).</code> state?",
+      "opts": [
+        "Quiche is made with egg",
+        "Egg is a dairy product",
+        "Egg is a rule",
+        "Quiche is made with every ingredient"
+      ],
+      "ans": 0,
+      "exp": "The fact records one relationship: quiche is made with egg. It does not state that egg is dairy.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which Prolog operator means IF or implies in a rule?",
+      "opts": [
+        "<code>:-</code>",
+        "<code>,</code>",
+        "<code>;</code>",
+        "<code>\\+</code>"
+      ],
+      "ans": 0,
+      "exp": "The rule operator <code>:-</code> separates the rule head from the conditions that must hold.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which Prolog symbol joins conditions with AND?",
+      "opts": [
+        "<code>,</code>",
+        "<code>;</code>",
+        "<code>:-</code>",
+        "<code>.</code>"
+      ],
+      "ans": 0,
+      "exp": "A comma means that both conditions must be satisfied.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which Prolog operator is normally used for OR (disjunction)?",
+      "opts": [
+        "<code>;</code>",
+        "<code>,</code>",
+        "<code>:-</code>",
+        "<code>\\+</code>"
+      ],
+      "ans": 0,
+      "exp": "Prolog normally uses a semicolon for disjunction (OR). Some course notes display a vertical bar for OR notation.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which Prolog operator represents NOT in the rule examples?",
+      "opts": [
+        "<code>\\+</code>",
+        "<code>;</code>",
+        "<code>:-</code>",
+        "<code>,</code>"
+      ],
+      "ans": 0,
+      "exp": "<code>\\+</code> is Prolog negation as failure: the goal following it cannot be proven from the knowledge base.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Using the supplied facts, what does the query <code>meat(chicken)</code> return?",
+      "opts": [
+        "TRUE",
+        "FALSE",
+        "chicken = meat",
+        "It returns every meat value"
+      ],
+      "ans": 0,
+      "exp": "The knowledge base contains the fact <code>meat(chicken).</code>, so the goal succeeds.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Using the supplied facts, what does the query <code>meat(cheese)</code> return?",
+      "opts": [
+        "FALSE",
+        "TRUE",
+        "cheese = meat",
+        "It returns beef and lamb"
+      ],
+      "ans": 0,
+      "exp": "There is no <code>meat(cheese).</code> fact or rule that proves cheese is meat.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "What values match the query <code>made_with(quiche, Item)</code>?",
+      "opts": [
+        "cheese, egg, flour",
+        "beef, chicken, lamb",
+        "milk, yogurt",
+        "burger, kofta"
+      ],
+      "ans": 0,
+      "exp": "The knowledge base has three made_with facts for quiche: cheese, egg, and flour.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "What value matches the query <code>made_with(Dish, beef)</code>?",
+      "opts": [
+        "burger",
+        "kofta",
+        "quiche",
+        "laasi"
+      ],
+      "ans": 0,
+      "exp": "The fact <code>made_with(burger, beef).</code> binds Dish to burger.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which set of clauses records that laasi is made with the dairy products milk and yogurt?",
+      "opts": [
+        "<code>dairy_product(milk).</code>, <code>dairy_product(yogurt).</code>, <code>made_with(laasi, milk).</code>, and <code>made_with(laasi, yogurt).</code>",
+        "<code>meat(milk).</code>, <code>meat(yogurt).</code>, <code>made_with(milk, laasi).</code>, and <code>made_with(yogurt, laasi).</code>",
+        "<code>dairy_product(laasi).</code>, <code>made_with(milk, laasi).</code>, and <code>made_with(yogurt, laasi).</code>",
+        "<code>made_with(laasi, dairy_product(milk, yogurt)).</code>"
+      ],
+      "ans": 0,
+      "exp": "Record each dairy product with its own dairy_product fact, and record each dish-ingredient relationship with its own made_with fact.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Which clauses record that omelette is made with egg and cheese?",
+      "opts": [
+        "<code>made_with(omelette, egg).</code> and <code>made_with(omelette, cheese).</code>",
+        "<code>made_with(egg, omelette).</code> and <code>made_with(cheese, omelette).</code>",
+        "<code>meat(omelette).</code> and <code>dairy_product(egg).</code>",
+        "<code>omelette(egg, cheese)</code>"
+      ],
+      "ans": 0,
+      "exp": "Each ingredient is stored as a separate made_with fact, with the dish first and the ingredient second.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Assume the extra laasi facts are in the knowledge base. In Cambridge-style notation, what solutions satisfy <code>made_with(X, Y) AND dairy_product(Y)</code>?",
+      "opts": [
+        "<code>X=quiche, Y=cheese</code>; <code>X=laasi, Y=milk</code>; <code>X=laasi, Y=yogurt</code>",
+        "<code>X=burger, Y=beef</code>; <code>X=kofta, Y=lamb</code>",
+        "<code>X=quiche, Y=egg</code>; <code>X=quiche, Y=flour</code>",
+        "<code>X=laasi, Y=cheese</code> only"
+      ],
+      "ans": 0,
+      "exp": "AND in the question means both relationships must hold (it is written as a comma in Prolog). The matches are quiche with cheese and laasi with milk or yogurt.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Complete the rule in Cambridge-style IF notation: <code>contains_dairy(Dish) IF ...</code>",
+      "opts": [
+        "<code>made_with(Dish, Item) AND dairy_product(Item).</code>",
+        "<code>made_with(Item, Dish) AND meat(Item).</code>",
+        "<code>dairy_product(Dish) AND meat(Item).</code>",
+        "<code>made_with(Dish, Item) OR NOT dairy_product(Item).</code>"
+      ],
+      "ans": 0,
+      "exp": "A dish contains dairy when it is made with an item that is recorded as a dairy product.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "Complete the rule for dishes made with both egg and cheese: <code>cheesy_egg_dish(Dish) IF ...</code>",
+      "opts": [
+        "<code>made_with(Dish, egg) AND made_with(Dish, cheese).</code>",
+        "<code>made_with(egg, Dish) OR made_with(cheese, Dish).</code>",
+        "<code>meat(Dish) AND dairy_product(Dish).</code>",
+        "<code>made_with(Dish, egg).</code> only"
+      ],
+      "ans": 0,
+      "exp": "Both made_with conditions must be true for the same Dish, so they are joined with AND.",
+      "chapter": "declarative-programming"
+    },
+    {
+      "q": "What does the rule <code>non_meat(Dish) :- made_with(Dish, Item), \\+ meat(Item).</code> prove as written?",
+      "opts": [
+        "Dish has at least one ingredient not recorded as meat",
+        "Dish has no ingredients",
+        "Every ingredient in Dish is meat",
+        "Dish is definitely free of all meat ingredients"
+      ],
+      "ans": 0,
+      "exp": "The rule finds one made_with item for which meat(Item) cannot be proven. That does not rule out a different ingredient being meat.",
+      "chapter": "declarative-programming"
     }
   ],
   "pseudocode": [
@@ -3061,63 +3847,82 @@
         {
           "code": "def binary_search(arr, num_to_find):",
           "q": "Define a function that receives a list and the target value.",
-          "hint": "Use the given function name and two parameters."
+          "hint": "Use the given function name and two parameters.",
+          "explanation": "This starts the function and names the list and target it receives."
         },
         {
           "code": "    Lower_Bound = 0",
           "q": "Set the lower bound to the first valid Python index.",
-          "hint": "Python list indexes start at 0."
+          "hint": "Python list indexes start at 0.",
+          "explanation": "This sets the first valid list index as the lower edge of the search."
         },
         {
           "code": "    Upper_Bound = len(arr) - 1",
           "q": "Set the upper bound to the last valid Python index.",
-          "hint": "The last index is one less than the list length."
+          "hint": "The last index is one less than the list length.",
+          "explanation": "This sets the last valid list index as the upper edge of the search."
         },
         {
           "code": "    while Lower_Bound <= Upper_Bound:",
           "q": "Repeat while the search range still contains an item.",
-          "hint": "The bounds are inclusive."
+          "hint": "The bounds are inclusive.",
+          "explanation": "This repeats the search while at least one candidate index remains."
         },
         {
           "code": "        Middle = (Lower_Bound + Upper_Bound) // 2",
           "q": "Calculate the middle index using integer division.",
-          "hint": "Use // so the result is an integer index."
+          "hint": "Use // so the result is an integer index.",
+          "explanation": "This calculates the middle index of the remaining range."
         },
         {
           "code": "        if arr[Middle] == num_to_find:",
           "q": "Check whether the middle item is the target.",
-          "hint": "Compare the item at Middle with num_to_find."
+          "hint": "Compare the item at Middle with num_to_find.",
+          "explanation": "This checks whether the middle item is the target."
         },
         {
           "code": "            return Middle",
           "q": "Return the index when the middle item matches.",
-          "hint": "Return the index, not the value stored there."
+          "hint": "Return the index, not the value stored there.",
+          "explanation": "This returns the target’s zero-based index when it is found."
         },
         {
           "code": "        elif arr[Middle] < num_to_find:",
           "q": "Decide whether the target must be in the right half.",
-          "hint": "The input list is sorted in ascending order."
+          "hint": "The input list is sorted in ascending order.",
+          "explanation": "This checks whether the target belongs in the right half of the sorted list."
         },
         {
           "code": "            Lower_Bound = Middle + 1",
           "q": "Discard the checked middle item and everything to its left.",
-          "hint": "Move one past Middle."
+          "hint": "Move one past Middle.",
+          "explanation": "This discards the checked middle item and the items to its left."
         },
         {
           "code": "        elif arr[Middle] > num_to_find:",
           "q": "Otherwise, check whether the target is in the left half.",
-          "hint": "This is the remaining comparison after equality and less-than."
+          "hint": "This is the remaining comparison after equality and less-than.",
+          "explanation": "This checks whether the target belongs in the left half of the sorted list."
         },
         {
           "code": "            Upper_Bound = Middle - 1",
           "q": "Discard the checked middle item and everything to its right.",
-          "hint": "Move one before Middle; do not set the bound to Middle."
+          "hint": "Move one before Middle; do not set the bound to Middle.",
+          "explanation": "This discards the checked middle item and the items to its right."
         },
         {
           "code": "    return -1",
           "q": "Return the not-found result after the loop ends.",
-          "hint": "No candidates remain, so the target is not in the list."
+          "hint": "No candidates remain, so the target is not in the list.",
+          "explanation": "This returns -1 after the search range has become empty."
         }
+      ],
+      "variables": [
+        "arr",
+        "num_to_find",
+        "Lower_Bound",
+        "Upper_Bound",
+        "Middle"
       ]
     },
     {
@@ -3131,28 +3936,38 @@
         {
           "code": "def linear_search(arr, target):",
           "q": "Define a function that receives a list and the target value.",
-          "hint": "Use the given function name and two parameters."
+          "hint": "Use the given function name and two parameters.",
+          "explanation": "This starts the function and names the list and value to search for."
         },
         {
           "code": "    for index in range(len(arr)):",
           "q": "Loop through every valid index from the start of the list.",
-          "hint": "range(len(arr)) produces indexes from 0 to len(arr) - 1."
+          "hint": "range(len(arr)) produces indexes from 0 to len(arr) - 1.",
+          "explanation": "This visits each valid list index in order."
         },
         {
           "code": "        if arr[index] == target:",
           "q": "Check the item at the current index.",
-          "hint": "Compare the list item with target."
+          "hint": "Compare the list item with target.",
+          "explanation": "This compares the current list item with the target."
         },
         {
           "code": "            return index",
           "q": "Return the index when the target is found.",
-          "hint": "Return the position, not the target value."
+          "hint": "Return the position, not the target value.",
+          "explanation": "This returns the index of the first matching item."
         },
         {
           "code": "    return -1",
           "q": "Return the not-found result once every item has been checked.",
-          "hint": "This line runs only if the loop did not return."
+          "hint": "This line runs only if the loop did not return.",
+          "explanation": "This returns -1 if the loop reaches the end without a match."
         }
+      ],
+      "variables": [
+        "arr",
+        "target",
+        "index"
       ]
     },
     {
@@ -3164,64 +3979,88 @@
       "lines": [
         {
           "code": "def bubble_sort(myList):",
-          "q": "Define bubble_sort with myList as its parameter."
+          "q": "Define bubble_sort with myList as its parameter.",
+          "explanation": "This defines bubble_sort and receives the list that will be sorted."
         },
         {
           "code": "    lowerBound = 0",
-          "q": "Set lowerBound to zero."
+          "q": "Set lowerBound to zero.",
+          "explanation": "This marks the first index to compare."
         },
         {
           "code": "    upperBound = len(myList) - 1",
-          "q": "Set upperBound to the last index of myList."
+          "q": "Set upperBound to the last index of myList.",
+          "explanation": "This finds the last valid index in the list."
         },
         {
           "code": "    top = upperBound",
-          "q": "Set top to upperBound."
+          "q": "Set top to upperBound.",
+          "explanation": "This marks the right edge of the unsorted part."
         },
         {
           "code": "    swap = True",
-          "q": "Set swap to True before the first pass."
+          "q": "Set swap to True before the first pass.",
+          "explanation": "This ensures the first pass runs."
         },
         {
           "code": "    while swap and top > 0:",
-          "q": "Repeat while swaps are happening and top is greater than zero."
+          "q": "Repeat while swaps are happening and top is greater than zero.",
+          "explanation": "This repeats passes while swaps are still happening and items remain to check."
         },
         {
           "code": "        swap = False",
-          "q": "Set swap to False before checking adjacent pairs."
+          "q": "Set swap to False before checking adjacent pairs.",
+          "explanation": "This assumes the current pass has no swaps until an out-of-order pair is found."
         },
         {
           "code": "        for index in range(lowerBound, top):",
-          "q": "Loop index from lowerBound up to, but not including, top."
+          "q": "Loop index from lowerBound up to, but not including, top.",
+          "explanation": "This visits each adjacent pair in the unsorted part of the list."
         },
         {
           "code": "            if myList[index] > myList[index + 1]:",
-          "q": "Compare adjacent items and enter the branch when the first is bigger."
+          "q": "Compare adjacent items and enter the branch when the first is bigger.",
+          "explanation": "This detects a pair that is in the wrong order."
         },
         {
           "code": "                temp = myList[index]",
-          "q": "Save the first item in temp."
+          "q": "Save the first item in temp.",
+          "explanation": "This saves the first item so it is not lost during the swap."
         },
         {
           "code": "                myList[index] = myList[index + 1]",
-          "q": "Move the next item into the current position."
+          "q": "Move the next item into the current position.",
+          "explanation": "This moves the next item into the first item’s position."
         },
         {
           "code": "                myList[index + 1] = temp",
-          "q": "Move temp into the next position."
+          "q": "Move temp into the next position.",
+          "explanation": "This moves the saved item into the next position."
         },
         {
           "code": "                swap = True",
-          "q": "Set swap to True after swapping."
+          "q": "Set swap to True after swapping.",
+          "explanation": "This records that a swap happened during the pass."
         },
         {
           "code": "        top = top - 1",
-          "q": "Decrease top by one after the pass."
+          "q": "Decrease top by one after the pass.",
+          "explanation": "This moves the edge of the unsorted part left by one."
         },
         {
           "code": "    return myList",
-          "q": "Return myList."
+          "q": "Return myList.",
+          "explanation": "This returns the sorted list."
         }
+      ],
+      "variables": [
+        "myList",
+        "lowerBound",
+        "upperBound",
+        "top",
+        "swap",
+        "index",
+        "temp"
       ]
     },
     {
@@ -3233,60 +4072,80 @@
       "lines": [
         {
           "code": "def insertion_sort(numbers):",
-          "q": "Define insertion_sort with numbers as its parameter."
+          "q": "Define insertion_sort with numbers as its parameter.",
+          "explanation": "This defines insertion_sort and receives the list to sort."
         },
         {
           "code": "    # Start from the second item (index 1)",
-          "q": "Add the comment about starting from the second item."
+          "q": "Add the comment about starting from the second item.",
+          "explanation": "This comment notes that the first unsorted item is at index 1."
         },
         {
           "code": "    for i in range(1, len(numbers)):",
-          "q": "Loop from index 1 to the end of numbers."
+          "q": "Loop from index 1 to the end of numbers.",
+          "explanation": "This visits each item after the first, which is already sorted by itself."
         },
         {
           "code": "        current_value = numbers[i]",
-          "q": "Store the current item in current_value."
+          "q": "Store the current item in current_value.",
+          "explanation": "This saves the item that will be inserted into the sorted part."
         },
         {
           "code": "        position = i",
-          "q": "Set position to i."
+          "q": "Set position to i.",
+          "explanation": "This starts the search for the correct position at the current index."
         },
         {
           "code": "        # Shift larger items to the right to make room",
-          "q": "Add the comment about shifting larger items."
+          "q": "Add the comment about shifting larger items.",
+          "explanation": "This comment describes shifting larger items to make room."
         },
         {
           "code": "        while position > 0 and numbers[position - 1] > current_value:",
-          "q": "Repeat while the preceding item is larger than current_value."
+          "q": "Repeat while the preceding item is larger than current_value.",
+          "explanation": "This moves left while the preceding item is greater than the current item."
         },
         {
           "code": "            numbers[position] = numbers[position - 1]",
-          "q": "Shift the preceding item one position to the right."
+          "q": "Shift the preceding item one position to the right.",
+          "explanation": "This shifts a larger item one position to the right."
         },
         {
           "code": "            position -= 1",
-          "q": "Move position one place to the left."
+          "q": "Move position one place to the left.",
+          "explanation": "This moves the position being checked one place to the left."
         },
         {
           "code": "        # Insert the current value into its correct spot",
-          "q": "Add the comment about inserting current_value."
+          "q": "Add the comment about inserting current_value.",
+          "explanation": "This comment marks where the saved value is inserted."
         },
         {
           "code": "        numbers[position] = current_value",
-          "q": "Insert current_value at position."
+          "q": "Insert current_value at position.",
+          "explanation": "This puts the saved value into its correct position."
         },
         {
           "code": "    return numbers",
-          "q": "Return numbers."
+          "q": "Return numbers.",
+          "explanation": "This returns the sorted list."
         },
         {
           "code": "print(insertion_sort([5, 2, 4, 1, 3]))",
-          "q": "Call insertion_sort with the example list."
+          "q": "Call insertion_sort with the example list.",
+          "explanation": "This runs the function on the example list and prints the result."
         },
         {
           "code": "# Output: [1, 2, 3, 4, 5]",
-          "q": "Add the example output comment."
+          "q": "Add the example output comment.",
+          "explanation": "This comment shows the expected result."
         }
+      ],
+      "variables": [
+        "numbers",
+        "i",
+        "current_value",
+        "position"
       ]
     }
   ]
