@@ -1242,6 +1242,7 @@ function pythonWarnings(snippet) {
     lines.forEach(function (line, i) {
         if (!String(line.code || '').trim()) warnings.push('Line ' + (i + 1) + ' has no Python code');
         if (!String(line.q || '').trim()) warnings.push('Line ' + (i + 1) + ' has no prompt');
+        if (!String(line.explanation || '').trim()) warnings.push('Line ' + (i + 1) + ' needs an explanation of what it does');
     });
     return warnings;
 }
@@ -1254,8 +1255,8 @@ function renderPythonEditor() {
     var wrap = el('div', 'editor-card');
     wrap.appendChild(el('h2', '', 'Python Builder'));
     wrap.appendChild(el('div', 'inline-note',
-        'Powers the <strong>Python Builder</strong>. Each snippet is practised line by line, then as a complete program. ' +
-        'Use four spaces for indentation; the full-program check preserves leading whitespace and Python block structure.'));
+        'Powers the <strong>Python Builder</strong>. Learners fill variable names, then operators and punctuation, then more code tokens before writing each full line and program. ' +
+        'Add a short explanation for every line; list the variable names to blank first, or leave that field empty to auto-detect names.'));
 
     var addBtn = el('button', 'primary', '+ New Python snippet');
     addBtn.onclick = function () {
@@ -1267,7 +1268,8 @@ function renderPythonEditor() {
             intro: '',
             task: 'Describe the Python program the learner must write.',
             hint: '',
-            lines: [{ code: 'def example():', q: 'Define the function.', hint: '' }]
+            variables: [],
+            lines: [{ code: 'def example():', q: 'Define the function.', explanation: 'This declares the function that contains the program steps.', hint: '' }]
         };
         ensureUid(snippet);
         state.db.python.push(snippet);
@@ -1387,8 +1389,19 @@ function renderPythonRow(snippets, snippet, i) {
     bindInput(hint, function () { snippet.hint = hint.value; });
     form.appendChild(hint);
 
+    form.appendChild(el('label', '', 'Variable names to blank first (comma-separated; blank uses automatic detection)'));
+    var variables = el('input', '');
+    variables.type = 'text';
+    variables.value = (Array.isArray(snippet.variables) ? snippet.variables : []).join(', ');
+    bindInput(variables, function () {
+        snippet.variables = variables.value.split(',').map(function (name) { return name.trim(); }).filter(Boolean);
+    });
+    form.appendChild(variables);
+    form.appendChild(el('div', 'inline-note',
+        'Choose names that matter to the lesson, such as list, target, or index. These names are blanked before operators and punctuation.'));
+
     var sub = el('div', 'subblocks');
-    sub.appendChild(el('div', 'mini-label', 'Lines — code, prompt and optional line hint'));
+    sub.appendChild(el('div', 'mini-label', 'Lines — code, prompt, explanation and optional line hint'));
     lines.forEach(function (line, li) {
         var block = el('div', 'ps-blank-editor');
         var lineHead = el('div', 'ps-blank-head');
@@ -1419,6 +1432,13 @@ function renderPythonRow(snippets, snippet, i) {
         bindInput(prompt, function () { line.q = prompt.value; });
         block.appendChild(prompt);
 
+        block.appendChild(el('label', '', 'What this line does (shown while the learner builds it)'));
+        var explanation = el('textarea', '');
+        explanation.rows = 2;
+        explanation.value = line.explanation || '';
+        bindInput(explanation, function () { line.explanation = explanation.value; });
+        block.appendChild(explanation);
+
         block.appendChild(el('label', '', 'Optional hint for this line'));
         var lineHint = el('textarea', '');
         lineHint.rows = 2;
@@ -1430,7 +1450,7 @@ function renderPythonRow(snippets, snippet, i) {
 
     var addLine = el('button', '', '+ Add line');
     addLine.onclick = function () {
-        lines.push({ code: '', q: '', hint: '' });
+        lines.push({ code: '', q: '', explanation: '', hint: '' });
         renderAll();
     };
     sub.appendChild(addLine);
